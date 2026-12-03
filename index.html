@@ -1831,6 +1831,239 @@
       border-radius: 50%
     }
 
+    /* ═══ Asisten AI: percakapan penuh, kotak ketik menempel di bawah ═══ */
+    .wf-ai-pesan {
+      max-height: none !important;
+      height: calc(100vh - 300px);
+      min-height: 260px;
+      overflow-y: auto;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+      gap: 14px !important;
+      padding: 4px 0 12px !important
+    }
+
+    .wf-ai-baris {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      align-self: stretch
+    }
+
+    .wf-ai-baris>.chat-msg {
+      align-self: auto;
+      max-width: calc(100% - 42px)
+    }
+
+    .wf-ai-avatar {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--kartu);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .wf-ai-avatar svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .chat-msg.ai.sys {
+      border: 1px solid var(--cdbrd, transparent);
+      border-top-left-radius: 6px;
+      background: var(--bgc);
+      color: var(--t1);
+      font-size: .93rem;
+      line-height: 1.55;
+      padding: 12px 16px
+    }
+
+    .chat-msg.ai.sys.err {
+      background: var(--redbg);
+      color: var(--red)
+    }
+
+    .chat-msg.ai.sys.ok {
+      background: var(--posbg);
+      color: var(--pos)
+    }
+
+    .wf-ai-gelembung {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 6px 20px 20px 20px;
+      background: var(--bgc);
+      border: 1px solid var(--cdbrd, transparent);
+      font-size: .93rem
+    }
+
+    .wf-ai-tx {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg)
+    }
+
+    .wf-ai-tx .wf-ikon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bgc);
+      font-size: 17px
+    }
+
+    .wf-ai-tx .wf-isi b {
+      font-size: .93rem
+    }
+
+    .wf-ai-tx .wf-isi small {
+      font-size: .8rem
+    }
+
+    .wf-ai-tombol {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .wf-ai-tombol .btn {
+      min-height: 44px;
+      padding: 0 16px
+    }
+
+    .wf-ai-pikir {
+      display: flex !important;
+      align-items: center;
+      gap: 5px
+    }
+
+    .wf-ai-pikir span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--acc);
+      animation: wfTitik 1.2s ease-in-out infinite
+    }
+
+    .wf-ai-pikir span:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    .wf-ai-pikir span:nth-child(3) {
+      animation-delay: .3s
+    }
+
+    .wf-ai-pikir em {
+      font-style: normal;
+      color: var(--t2);
+      font-size: .87rem;
+      margin-left: 6px
+    }
+
+    @keyframes wfTitik {
+
+      0%,
+      80%,
+      100% {
+        opacity: .25
+      }
+
+      40% {
+        opacity: 1
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wf-ai-pikir span {
+        animation: none;
+        opacity: .7
+      }
+    }
+
+    .wf-ai-dok {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px
+    }
+
+    .wf-ai-saran {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0
+    }
+
+    .wf-ai-saran::-webkit-scrollbar {
+      display: none
+    }
+
+    .wf-ai-saran .btn {
+      flex: 0 0 auto;
+      font-size: .85rem;
+      padding: 9px 14px
+    }
+
+    .wf-ai-saran .btn svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .wf-ai-ikon {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0 !important;
+      justify-content: center;
+      border: none !important;
+      border-radius: 50% !important
+    }
+
+    .wf-ai-ikon svg {
+      width: 20px;
+      height: 20px
+    }
+
+    .wf-sembunyi {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap
+    }
+
+    @media(max-width:768px) {
+      .wf-ai-pesan {
+        height: calc(100svh - 336px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+      }
+
+      .wf-ai-dok {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+        z-index: 101;
+        margin: 0
+      }
+
+      .wf-ai-saran {
+        margin: 0 -12px;
+        padding: 2px 12px
+      }
+    }
+
     /* Penanda posisi kartu geser */
     .wf-titik {
       display: flex;
@@ -7908,37 +8141,91 @@
           if (a.file) (a.mode === 'mutation' ? scanMutation : scanReceipt)(a.file);
         }, []);
 
-        return h('div', null,
-          h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap', alignItems: 'flex-start' } },
-            h('div', null, h('h2', null, 'Asisten'), h('p', null, 'Catat lewat chat, tanya soal keuanganmu')),
+        // Gulir ke pesan terbaru juga saat AI berpikir, kartu transaksi muncul, atau kembali ke tab chat
+        useEffect(function () { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight }, [ld, busy, scanBusy, pendingTx.length, tab]);
+
+        function avatarAi() { return h('span', { className: 'wf-ai-avatar', 'aria-hidden': 'true' }, h(Ic, { n: 'ai' })) }
+        function kirim() { sTab('chat'); send() }
+        function tanyaCepat(teks) { voiceRef.current = teks; sTab('chat'); send() }
+        function pilihGambar(mode) { scanModeRef.current = mode; if (receiptRef.current) receiptRef.current.click() }
+
+        /* Hasil baca AI (chat, struk, mutasi) tampil sebagai kartu di dalam
+           percakapan, seperti di rancangan. Jendela tinjauan lengkap tetap ada
+           di balik tombol Ubah, dan masih terbuka sendiri setelah memindai. */
+        function kartuMenunggu() {
+          if (!pendingTx.length) return null;
+          return h('div', { className: 'wf-ai-baris' },
+            avatarAi(),
+            h('div', { className: 'wf-ai-gelembung' },
+              h('p', null, 'Sudah kubaca ', pendingTx.length, ' transaksi. Periksa dulu, lalu simpan.'),
+              pendingTx.slice(0, 3).map(function (tx, i) {
+                var cat = fid(C, tx.sub_category_id) || fid(C, tx.category_id);
+                var masuk = tx.type === 'income';
+                return h('div', { key: i, className: 'wf-ai-tx' },
+                  h('span', { className: 'wf-ikon' + (masuk ? ' masuk' : ''), 'aria-hidden': 'true' }, (cat && cat.icon) || (masuk ? '↗' : '↘')),
+                  h('div', { className: 'wf-isi' },
+                    h('b', null, tx.description || (cat && cat.name) || 'Transaksi'),
+                    h('small', null, cat ? cat.name : 'Belum ada kategori', ', ', tx.wallet_id ? wn(W, tx.wallet_id) : 'pilih dompet')),
+                  h('b', { style: { flexShrink: 0, color: masuk ? 'var(--pos)' : 'var(--t1)', whiteSpace: 'nowrap' } }, masuk ? '+' : '-', 'Rp', fmtAngka(tx.amount)));
+              }),
+              pendingTx.length > 3 ? h('small', { style: { color: 'var(--t3)', fontSize: '.85rem' } }, 'dan ', pendingTx.length - 3, ' transaksi lainnya') : null,
+              h('div', { className: 'wf-ai-tombol' },
+                h('button', { className: 'btn bp', style: { background: 'var(--acc)' }, onClick: confirmTx }, pendingTx.length > 1 ? 'Simpan semua' : 'Simpan'),
+                h('button', { className: 'btn bs', onClick: function () { sPtxOpen(true) } }, 'Ubah'),
+                h('button', { className: 'btn', style: { background: 'none', color: 'var(--t2)', paddingLeft: 8, paddingRight: 8 }, onClick: function () { sPendingTx([]); sEditIdx(null); sPtxOpen(false) } }, 'Batalkan'))));
+        }
+
+        var saran = [];
+        if (q.trim() && !busy) saran.push({ lb: 'Catat sebagai transaksi', ic: 'edit', act: parseTransaction, utama: true });
+        saran.push({ lb: 'Tagihan kartu', ic: 'card', act: bukaKartu });
+        quickP.forEach(function (qp) { saran.push({ lb: qp.lb, act: function () { tanyaCepat(qp.q) } }) });
+        saran.push({ lb: 'Anomali', aktif: tab === 'anomaly', act: function () { sTab('anomaly') } });
+        saran.push({ lb: 'Forecast', aktif: tab === 'forecast', act: function () { sTab('forecast') } });
+        saran.push({ lb: 'Goals', aktif: tab === 'goals', act: function () { sTab('goals') } });
+        if (keySet) saran.push({ lb: 'Weekly Digest', act: function () { sTab('chat'); genDigest() } });
+        saran.push({ lb: 'Hapus chat', act: clearChat });
+        var sibuk = rec || recBusy || scanBusy;
+
+        return h('div', { className: 'wf-ai' },
+          h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap', marginBottom: 14 } },
+            h('div', null, h('h2', null, 'Asisten')),
             quota ? h('div', { className: 'wf-kuota', title: quota.plan === 'premium' ? 'Premium, sisa pesan bulan ini' : 'Sisa pesan bulan ini' },
               h('span', { 'aria-hidden': 'true', style: { background: quota.used >= quota.limit ? 'var(--red)' : 'var(--acc)' } }),
-              quota.plan === 'premium' ? 'Premium, ' : '', 'sisa ', Math.max(0, quota.limit - quota.used), ' dari ', quota.limit) : null),
-          // Jalan kembali ke hasil pindai yang masih menunggu. Tanpa ini, sekali form
-          // ditutup hasilnya tak bisa dibuka lagi dan user harus memindai ulang.
-          (pendingTx.length > 0 && !ptxOpen) ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, background: 'var(--accbg)', border: '1px solid var(--acc)', borderRadius: 10, padding: '10px 12px', marginBottom: 10 } },
-            h('span', { style: { fontSize: 18, flexShrink: 0 } }, '📄'),
-            h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: { fontWeight: 700, fontSize: '.82rem', color: 'var(--acc)' } }, pendingTx.length + ' transaksi menunggu ditinjau'),
-              h('div', { style: { fontSize: '.7rem', color: 'var(--t2)' } }, 'Hasil pindai tersimpan, tak perlu memindai ulang')),
-            h('button', { className: 'btn bp', style: { fontSize: '.75rem', padding: '5px 12px', flexShrink: 0 }, onClick: function () { sPtxOpen(true) } }, 'Buka')) : null,
+              quota.plan === 'premium' ? 'Premium, ' : '', 'sisa ', Math.max(0, quota.limit - quota.used), ' dari ', quota.limit, ' pesan') : null),
 
-          // Action bar
-          h('div', { className: 'wf-geser', style: { gap: 6, paddingBottom: 14, marginBottom: 0 } },
-            [{ id: 'chat', lb: 'Chat' }, { id: 'anomaly', lb: 'Anomali' }, { id: 'forecast', lb: 'Forecast' }, { id: 'goals', lb: 'Goals' }].map(function (tb) {
-              return h('button', { key: tb.id, className: 'btn ' + (tab === tb.id ? 'bp' : 'bs'), style: { flex: '0 0 auto', fontSize: '.87rem', padding: '8px 16px' }, onClick: function () { sTab(tb.id) } }, tb.lb)
+          // PERCAKAPAN
+          tab === 'chat' ? h('div', { className: 'chat-msgs wf-ai-pesan', ref: ref, 'aria-live': 'polite' },
+            ms.map(function (m, i) {
+              if (m.role === 'user') return h('div', { key: i, className: 'chat-msg user', style: { whiteSpace: 'pre-wrap' } }, m.text);
+              return h('div', { key: i, className: 'wf-ai-baris' },
+                avatarAi(),
+                m.role === 'ai'
+                  ? h('div', { className: 'chat-msg ai', dangerouslySetInnerHTML: { __html: renderMd(m.text) } })
+                  : h('div', { className: 'chat-msg ai sys' + _nadaSys(m.text), style: { whiteSpace: 'pre-wrap' } }, m.text));
             }),
-            keySet ? h('button', { className: 'btn bs', style: { flex: '0 0 auto', fontSize: '.87rem', padding: '8px 16px' }, onClick: genDigest }, 'Weekly Digest') : null),
+            kartuMenunggu(),
+            (ld || busy || scanBusy) ? h('div', { className: 'wf-ai-baris' }, avatarAi(),
+              h('div', { className: 'chat-msg ai wf-ai-pikir' }, h('span', null), h('span', null), h('span', null),
+                h('em', null, scanBusy ? 'Membaca gambar' : busy ? 'Membaca transaksi' : 'Sedang berpikir'))) : null) : null,
 
-          // CHAT TAB
-          tab === 'chat' ? h('div', { style: { marginBottom: 0, display: 'flex', flexDirection: 'column' } },
-            h('div', { className: 'chat-msgs', ref: ref, style: { maxHeight: 'min(58svh, 560px)', overflowY: 'auto', marginBottom: 12, gap: 12 } },
-              ms.map(function (m, i) {
-                if (m.role === 'ai') return h('div', { key: i, className: 'chat-msg ai', dangerouslySetInnerHTML: { __html: renderMd(m.text) } });
-                return h('div', { key: i, className: 'chat-msg ' + m.role + (m.role === 'sys' ? _nadaSys(m.text) : ''), style: { whiteSpace: 'pre-wrap' } }, m.text);
-              }),
-              ld || busy ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, padding: '6px 0', color: 'var(--blu)', fontSize: '.8rem' } }, '🤔 ', busy ? 'Menganalisis transaksi...' : 'Menganalisis...') : null),
-            h(Mod, { open: pendingTx.length > 0 && ptxOpen, onClose: function () { sPtxOpen(false); sEditIdx(null) }, title: pendingTx.length + ' transaksi terbaca', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sPtxOpen(false); sEditIdx(null) } }, 'Tutup'), h('button', { className: 'btn bp', onClick: confirmTx }, 'Simpan Semua')) },
+          // ANOMALI / FORECAST / GOALS
+          tab !== 'chat' ? h('button', { className: 'btn bs', style: { marginBottom: 12 }, onClick: function () { sTab('chat') } }, h(Ic, { n: 'chevl' }), 'Kembali ke chat') : null,
+          // ANOMALY TAB
+          tab === 'anomaly' ? h('div', { className: 'cd' },
+            h('div', { style: { fontWeight: 700, fontSize: '.88rem', marginBottom: 12 } }, 'Anomali Pengeluaran', h('span', { style: { fontSize: '.72rem', fontWeight: 400, color: 'var(--t3)', marginLeft: 8 } }, 'vs rata-rata 4 bulan lalu')),
+            h(AnomalyCard)) : null,
+
+          // FORECAST TAB
+          tab === 'forecast' ? h('div', { className: 'cd' },
+            h('div', { style: { fontWeight: 700, fontSize: '.88rem', marginBottom: 12 } }, 'Cash Flow Forecast'),
+            h(ForecastCard)) : null,
+
+          // GOALS TAB
+          tab === 'goals' ? h('div', { className: 'cd' },
+            h('div', { style: { fontWeight: 700, fontSize: '.88rem', marginBottom: 12 } }, 'Tujuan Keuangan'),
+            h(GoalsCard)) : null,
+
+          h(Mod, { open: pendingTx.length > 0 && ptxOpen, onClose: function () { sPtxOpen(false); sEditIdx(null) }, title: pendingTx.length + ' transaksi terbaca', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sPtxOpen(false); sEditIdx(null) } }, 'Tutup'), h('button', { className: 'btn bp', onClick: confirmTx }, 'Simpan Semua')) },
               h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 6 } },
                 h('div', { style: { flex: 1, fontSize: '.78rem', color: 'var(--t3)', lineHeight: 1.4 } }, 'Periksa & pilih kategori tiap transaksi sebelum disimpan. Total: ', h('b', { style: { color: 'var(--t1)' } }, fmt(pendingTx.reduce(function (s, t) { return s + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)) }, 0)))),
                 h('button', { style: { flexShrink: 0, background: 'none', border: 'none', color: 'var(--red)', fontSize: '.72rem', fontWeight: 600, cursor: 'pointer', padding: '2px 4px' }, onClick: function () { sPendingTx([]); sEditIdx(null); sPtxOpen(false) } }, 'Buang hasil')),
@@ -7967,7 +8254,14 @@
                     h('button', { className: 'btn bs', style: { fontSize: '.72rem', padding: '3px 10px' }, onClick: function () { splitPendingTx(i) }, title: 'Pecah jadi 2 kategori' }, 'Pecah'),
                     h('button', { className: 'btn bs', style: { fontSize: '.72rem', padding: '3px 10px', color: 'var(--red)' }, onClick: function () { removePendingTx(i) } }, 'Hapus')));
               })),
-            h('div', { className: 'chat-input', style: { alignItems: 'center', gap: 8, position: 'relative' } },
+
+          // Kotak ketik: di ponsel menempel di atas menu bawah
+          h('div', { className: 'wf-ai-dok' },
+            h('div', { className: 'wf-ai-saran', role: 'group', 'aria-label': 'Saran' },
+              saran.map(function (x) {
+                return h('button', { key: x.lb, className: 'btn ' + (x.utama || x.aktif ? 'bp' : 'bs'), 'aria-pressed': x.aktif ? true : null, style: x.utama ? { background: 'var(--acc)' } : null, onClick: x.act }, x.ic ? h(Ic, { n: x.ic }) : null, x.lb);
+              })),
+            h('div', { className: 'chat-input', style: { alignItems: 'center', flexWrap: 'nowrap' } },
               h('input', {
                 ref: kartuRef, type: 'file', accept: 'image/*,application/pdf', style: { display: 'none' },
                 onChange: function (e) {
@@ -7981,36 +8275,16 @@
                 }
               }),
               h('input', { ref: receiptRef, type: 'file', accept: 'image/*', style: { display: 'none' }, onChange: function (e) { var f = e.target.files && e.target.files[0]; if (f) { (scanModeRef.current === 'mutation' ? scanMutation : scanReceipt)(f) } e.target.value = '' } }),
-              h('input', { className: 'fi', placeholder: 'Tanya atau tulis transaksi...', value: q, onChange: function (e) { sQ(e.target.value) }, onKeyDown: function (e) { if (e.key === 'Enter') send() }, style: { flex: 1, minWidth: 0 } }),
+              sibuk
+                ? h('button', { className: 'btn bs wf-ai-ikon', disabled: true, 'aria-label': scanBusy ? 'Memindai gambar' : 'Memproses suara', title: scanBusy ? 'Memindai gambar...' : 'Memproses suara...' }, '⏳')
+                : h(F, null,
+                  h('button', { className: 'btn bs wf-ai-ikon', style: { background: 'var(--bgi)' }, 'aria-label': 'Foto struk', title: 'Foto struk', onClick: function () { pilihGambar('receipt') } }, h(Ic, { n: 'camera' })),
+                  h('button', { className: 'btn bs wf-ai-ikon', 'aria-label': 'Baca mutasi dari screenshot', title: 'Baca mutasi', onClick: function () { pilihGambar('mutation') } }, h(Ic, { n: 'doc' }))),
+              h('label', { htmlFor: 'wf-ai-tanya', className: 'wf-sembunyi' }, 'Pesan untuk asisten'),
+              h('input', { id: 'wf-ai-tanya', className: 'fi', placeholder: 'Tulis transaksi atau tanya', value: q, onChange: function (e) { sQ(e.target.value) }, onKeyDown: function (e) { if (e.key === 'Enter') kirim() }, style: { flex: 1, minWidth: 0 } }),
               rec ? h('button', { className: 'btn ' + (recPaused ? 'bp' : 'bs'), style: { flexShrink: 0, padding: '0 10px' }, onClick: pauseResumeMic, title: recPaused ? 'Lanjutkan' : 'Jeda' }, recPaused ? '▶️' : '⏸️') : null,
               rec ? h('button', { className: 'btn bd', style: { flexShrink: 0, padding: '0 10px' }, onClick: stopMic, title: 'Berhenti & kirim' }, '⏹️') : null,
-              (!rec && (recBusy || scanBusy)) ? h('button', { className: 'btn bs', style: { flexShrink: 0, width: 40, padding: 0 }, disabled: true, title: scanBusy ? 'Memindai gambar...' : 'Memproses suara...' }, '⏳') : null,
-              (!rec && !recBusy && !scanBusy) ? h('button', { className: 'btn bs', 'aria-label': 'Fitur AI: struk, mutasi, tagihan kartu', style: { flexShrink: 0, width: 44, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bgi)', border: 'none' }, onClick: function () { sFeatOpen(!featOpen) }, title: 'Fitur AI' }, h('span', { style: { display: 'inline-flex', transition: 'transform .28s cubic-bezier(.34,1.56,.64,1)', transform: featOpen ? 'rotate(135deg)' : 'rotate(0deg)' } }, h(Ic, { n: 'plus' }))) : null,
-              h('button', { className: 'btn bp', 'aria-label': 'Kirim', title: 'Kirim', style: { flexShrink: 0, width: 44, padding: 0, justifyContent: 'center', background: 'var(--acc)' }, onClick: send, disabled: ld || busy || rec || recBusy }, h(Ic, { n: 'send' })),
-              (featOpen && !rec && !recBusy && !scanBusy) ? h('div', { style: { position: 'fixed', inset: 0, zIndex: 40 }, onClick: function () { sFeatOpen(false) } }) : null,
-              (featOpen && !rec && !recBusy && !scanBusy) ? h('div', { style: { position: 'absolute', bottom: 'calc(100% + 10px)', right: 0, background: 'var(--bgc)', border: '1px solid var(--brd)', borderRadius: 16, boxShadow: 'var(--csh)', padding: '12px 8px', display: 'flex', gap: 2, zIndex: 50, animation: 'popIn .18s ease' } },
-                [{ ic: 'edit', lb: 'Catat', bg: 'var(--accbg)', color: 'var(--acc)', act: parseTransaction }, { ic: 'camera', lb: 'Struk', bg: 'var(--blubg)', color: 'var(--blu)', act: function () { scanModeRef.current = 'receipt'; if (receiptRef.current) receiptRef.current.click() } }, { ic: 'doc', lb: 'Mutasi', bg: 'rgba(217,119,6,.12)', color: 'var(--org)', act: function () { scanModeRef.current = 'mutation'; if (receiptRef.current) receiptRef.current.click() } }, { ic: 'wallet', lb: 'Kartu', bg: 'var(--redbg)', color: 'var(--red)', act: bukaKartu }].map(function (f, fi) {
-                  return h('button', { key: fi, onClick: function () { sFeatOpen(false); f.act() }, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', padding: '4px 6px', minWidth: 60 } }, h('div', { style: { width: 44, height: 44, borderRadius: '50%', background: f.bg, color: f.color, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, h(Ic, { n: f.ic })), h('span', { style: { fontSize: '.68rem', color: 'var(--t2)', fontWeight: 500 } }, f.lb));
-                })) : null),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginTop: 10 } },
-              h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', flex: 1 } }, quickP.map(function (qp, i) { return h('button', { key: i, className: 'btn bs', style: { fontSize: '.8rem', padding: '7px 12px' }, onClick: function () { voiceRef.current = qp.q; send() } }, qp.lb) })),
-              h('div', { style: { display: 'flex', gap: 4, flexShrink: 0 } },
-                h('button', { className: 'btn bs', style: { fontSize: '.8rem', padding: '7px 12px' }, onClick: clearChat }, 'Reset')))) : null,
-
-          // ANOMALY TAB
-          tab === 'anomaly' ? h('div', { className: 'cd' },
-            h('div', { style: { fontWeight: 700, fontSize: '.88rem', marginBottom: 12 } }, 'Anomali Pengeluaran', h('span', { style: { fontSize: '.72rem', fontWeight: 400, color: 'var(--t3)', marginLeft: 8 } }, 'vs rata-rata 4 bulan lalu')),
-            h(AnomalyCard)) : null,
-
-          // FORECAST TAB
-          tab === 'forecast' ? h('div', { className: 'cd' },
-            h('div', { style: { fontWeight: 700, fontSize: '.88rem', marginBottom: 12 } }, 'Cash Flow Forecast'),
-            h(ForecastCard)) : null,
-
-          // GOALS TAB
-          tab === 'goals' ? h('div', { className: 'cd' },
-            h('div', { style: { fontWeight: 700, fontSize: '.88rem', marginBottom: 12 } }, 'Tujuan Keuangan'),
-            h(GoalsCard)) : null,
+              h('button', { className: 'btn bp wf-ai-ikon', 'aria-label': 'Kirim', title: 'Kirim', style: { background: 'var(--acc)' }, onClick: kirim, disabled: ld || busy || rec || recBusy }, h(Ic, { n: 'send' })))),
           modalKartu(), modalTagihan())
       }
 
