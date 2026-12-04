@@ -4492,7 +4492,7 @@
 
       /* TOAST */
       var TCtx = createContext(function () { });
-      function TP(p) { var s = useState([]), ts = s[0], sTs = s[1]; var add = useCallback(function (m, t) { var id = Date.now(); sTs(function (v) { return v.concat({ id: id, m: m, t: t || 'ok' }) }); setTimeout(function () { sTs(function (v) { return v.filter(function (x) { return x.id !== id }) }) }, 3e3) }, []); return h(TCtx.Provider, { value: add }, p.children, h('div', { className: 'tc' }, ts.map(function (t) { return h('div', { key: t.id, className: 'toast ' + (t.t === 'ok' ? 'tok' : 'terr') }, t.t === 'ok' ? '✓' : '✗', ' ', t.m) }))) }
+      function TP(p) { var s = useState([]), ts = s[0], sTs = s[1]; var add = useCallback(function (m, t) { var id = Date.now(); sTs(function (v) { return v.concat({ id: id, m: m, t: t || 'ok' }) }); setTimeout(function () { sTs(function (v) { return v.filter(function (x) { return x.id !== id }) }) }, (t === 'err' ? 7e3 : 3e3)) }, []); return h(TCtx.Provider, { value: add }, p.children, h('div', { className: 'tc' }, ts.map(function (t) { return h('div', { key: t.id, className: 'toast ' + (t.t === 'ok' ? 'tok' : 'terr') }, t.t === 'ok' ? '✓' : '✗', ' ', t.m) }))) }
       /* MODAL */
       /* Menutup modal HANYA bila tekanan jari/tetikus DIMULAI di latar.
          Dulu cukup onClick di latar, dan itu membuat form tertutup sendiri ketika
@@ -6186,9 +6186,16 @@
             return fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ plan: plan }) });
           }).then(function (r) { return r.json() }).then(function (d) {
             sPayBusy('');
-            if (d.error) { t('Gagal memulai pembayaran: ' + (d.detail || d.error), 'err'); return }
+            /* Galat bisa berupa objek (mis. balasan galat Vercel {error:{code,message}});
+               digabung apa adanya ia tampil sebagai "[object Object]" dan alasannya hilang. */
+            if (d.error) {
+              var det = d.detail || d.error;
+              if (det && typeof det === 'object') det = det.message || det.code || JSON.stringify(det);
+              t('Gagal memulai pembayaran: ' + det, 'err'); return
+            }
             if (d.redirect_url) window.location.href = d.redirect_url;
-          }).catch(function (e) { sPayBusy(''); t('Gagal memulai pembayaran', 'err') });
+            else t('Gagal memulai pembayaran: halaman pembayaran tidak diterima dari server.', 'err');
+          }).catch(function (e) { sPayBusy(''); t('Gagal memulai pembayaran. Server pembayaran tidak menjawab dengan benar, coba lagi sebentar.', 'err') });
         }
 
         function changePassword() {

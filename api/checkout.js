@@ -118,9 +118,12 @@ export default async function handler(req) {
   } catch (e) {
     return json({ error: 'midtrans_unreachable', detail: String(e && e.message || e) }, 502);
   }
-  var mj = await mr.json();
+  // Balasan dibaca sebagai teks dulu: kalau Midtrans membalas HTML/kosong, mr.json()
+  // melempar galat, fungsi ini macet, dan pengguna hanya melihat "[object Object]".
+  var mentah = '', mj = null;
+  try { mentah = await mr.text(); mj = JSON.parse(mentah); } catch (e) { mj = null; }
   if (!mr.ok) {
-    var pesan = [].concat((mj && mj.error_messages) || []).join(' ');
+    var pesan = mj ? [].concat(mj.error_messages || [], mj.status_message || [], mj.message || []).join(' ') : '';
     // "Access denied" saat format kunci & mode SUDAH cocok hampir selalu berarti kuncinya
     // memang belum berlaku — umumnya karena akun Production belum lolos verifikasi Midtrans.
     if (/access denied|unauthorized transaction/i.test(pesan)) {
@@ -132,7 +135,13 @@ export default async function handler(req) {
           '. Periksa status verifikasi di dasbor Midtrans, atau pakai kunci Sandbox dari dashboard.sandbox.midtrans.com untuk menguji lebih dulu.'
       }, 502);
     }
-    return json({ error: 'midtrans_error', detail: (mj && mj.error_messages) || mj }, 502);
+    return json({
+      error: 'midtrans_error',
+      detail: 'Midtrans menolak (HTTP ' + mr.status + '): ' + (pesan || (mj ? JSON.stringify(mj) : mentah.slice(0, 300)) || 'tanpa keterangan')
+    }, 502);
+  }
+  if (!mj || !mj.redirect_url) {
+    return json({ error: 'midtrans_error', detail: 'Balasan Midtrans tidak berisi halaman pembayaran: ' + (mentah.slice(0, 300) || 'kosong') }, 502);
   }
 
   return json({ redirect_url: mj.redirect_url, order_id: orderId });
