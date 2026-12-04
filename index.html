@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://wkhjxgrjkrakfhwckriu.supabase.co wss://wkhjxgrjkrakfhwckriu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net; media-src 'self' blob:; connect-src 'self' https://wkhjxgrjkrakfhwckriu.supabase.co wss://wkhjxgrjkrakfhwckriu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>WealthFlow</title>
   <link rel="manifest" href="/manifest.json">
@@ -2610,6 +2610,56 @@
       text-align: right
     }
 
+    /* Emoji Fluent 3D */
+    .emo {
+      display: inline-block;
+      flex-shrink: 0;
+      object-fit: contain;
+      vertical-align: middle;
+      user-select: none
+    }
+
+    .emo-teks {
+      line-height: 1
+    }
+
+    .wf-kat-sub button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    /* Petak pilihan bergambar (jenis dompet) */
+    .wf-pilih-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    .wf-pilih-grid button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 4px 10px;
+      border-radius: 16px;
+      border: 1.5px solid transparent;
+      background: var(--bgi);
+      color: var(--t2);
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer
+    }
+
+    .wf-pilih-grid button.on {
+      background: var(--accbg);
+      border-color: var(--acc);
+      color: var(--acc)
+    }
+
     /* Penanda posisi kartu geser */
     .wf-titik {
       display: flex;
@@ -3511,7 +3561,7 @@
       })();
 
       var COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316', '#14b8a6', '#6366f1'];
-      var WGROUPS = [{ id: 'cash', lb: 'Cash', ico: '💵' }, { id: 'accounts', lb: 'Rekening', ico: '🏦' }, { id: 'card', lb: 'Kartu Kredit', ico: '💳' }, { id: 'debit', lb: 'Kartu Debit', ico: '💳' }, { id: 'savings', lb: 'Tabungan', ico: '🐖' }, { id: 'ewallet', lb: 'E-Wallet', ico: '📱' }, { id: 'investments', lb: 'Investasi', ico: '📈' }, { id: 'others', lb: 'Lainnya', ico: '📦' }];
+      var WGROUPS = [{ id: 'cash', lb: 'Cash', ico: '💵' }, { id: 'accounts', lb: 'Rekening', ico: '🏦' }, { id: 'card', lb: 'Kartu Kredit', ico: '💳' }, { id: 'debit', lb: 'Kartu Debit', ico: '🏧' }, { id: 'savings', lb: 'Tabungan', ico: '🐷' }, { id: 'ewallet', lb: 'E-Wallet', ico: '📱' }, { id: 'investments', lb: 'Investasi', ico: '📈' }, { id: 'others', lb: 'Lainnya', ico: '📦' }];
       var TG_BOT = 'wealthflowmeBot'; // username bot Telegram (tanpa @)
       function fmt(n) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n || 0) }
       function fdt(d) { return d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-' }
@@ -3571,6 +3621,30 @@
       function ikonEmoji(s) {
         var t = String(s || '');
         return (Array.from(t).length === 1 && t.indexOf('️') < 0) ? t + '️' : t;
+      }
+      /* Emoji Fluent 3D (Microsoft, lisensi MIT, paket @lobehub/fluent-emoji-3d di
+         jsDelivr): tajam dan sama di semua perangkat, menggantikan emoji bawaan OS
+         yang beda-beda gayanya. Nama berkas = kode emoji; varian dengan dan tanpa
+         FE0F dicoba bergantian, dan bila semuanya gagal (offline sebelum pernah
+         dimuat, emoji terlalu baru, atau bukan emoji) kembali ke teks biasa.
+         Gambar ikut tersimpan di cache vendor service worker (cdn.jsdelivr.net). */
+      var EMO_CDN = 'https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/';
+      var EMO_RE = /\p{Extended_Pictographic}/u;
+      function emoKandidat(teks) {
+        var k = Array.from(teks).map(function (c) { return c.codePointAt(0).toString(16) });
+        var tanpa = k.filter(function (x) { return x !== 'fe0f' });
+        var dengan = tanpa.length ? [tanpa[0], 'fe0f'].concat(tanpa.slice(1)) : [];
+        return [k.join('-'), tanpa.join('-'), dengan.join('-')].filter(function (v, i, a) { return v && a.indexOf(v) === i });
+      }
+      function Emo(p) {
+        var teks = String(p.e || '').trim();
+        var ukuran = p.s || 22;
+        var _i = useState(0), coba = _i[0], sCoba = _i[1];
+        var _t = useState(teks), terakhir = _t[0], sTerakhir = _t[1];
+        if (terakhir !== teks) { sTerakhir(teks); sCoba(0); }
+        var kand = EMO_RE.test(teks) ? emoKandidat(teks) : [];
+        if (!kand.length || coba >= kand.length) return h('span', { className: 'emo-teks', style: { fontSize: Math.round(ukuran * .85) } }, teks);
+        return h('img', { className: 'emo', src: EMO_CDN + kand[coba] + '.webp', alt: '', width: ukuran, height: ukuran, loading: 'lazy', decoding: 'async', draggable: false, onError: function () { sCoba(coba + 1) } });
       }
       function namaPanggil(u) {
         var dpn = String((u && u.email) || '').split('@')[0].split(/[._\-+0-9]/).filter(Boolean)[0] || '';
@@ -4292,23 +4366,23 @@
             key: key, type: 'button', onClick: onClick,
             style: {
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
-              padding: '13px 6px', borderRadius: 12, cursor: 'pointer', minHeight: 84,
-              background: active ? 'var(--accbg)' : 'var(--bgc)',
-              border: '1.5px solid ' + (active ? 'var(--acc)' : 'var(--brd)')
+              padding: '14px 6px', borderRadius: 16, cursor: 'pointer', minHeight: 96,
+              background: active ? 'var(--accbg)' : 'var(--bgi)',
+              border: '1.5px solid ' + (active ? 'var(--acc)' : 'transparent')
             }
           },
-            h('span', { style: { fontSize: 24, lineHeight: 1 } }, icon),
+            h(Emo, { e: icon, s: 34 }),
             h('span', { style: { fontSize: '.72rem', fontWeight: 600, lineHeight: 1.25, textAlign: 'center', wordBreak: 'break-word', color: active ? 'var(--acc)' : 'var(--t2)' } }, name));
         }
         var gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: 8 };
         return h(F, null,
           h('button', {
             type: 'button', onClick: openPicker,
-            style: { width: '100%', padding: '9px 12px', background: 'var(--bgi)', border: '1px solid var(--brd)', borderRadius: 8, color: 'var(--t1)', fontSize: 16, display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left', cursor: 'pointer' }
+            style: { width: '100%', padding: '10px 14px', background: 'var(--bgc)', border: '1px solid var(--brd)', borderRadius: 14, color: 'var(--t1)', fontSize: 16, display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', cursor: 'pointer' }
           },
             cur
               ? h(F, null,
-                h('span', { style: { fontSize: 17, lineHeight: 1 } }, cur.icon || '📋'),
+                h(Emo, { e: cur.icon || '📋', s: 22 }),
                 h('span', { style: { flex: 1, minWidth: 0, fontWeight: 600, fontSize: '.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
                   cur.name, curSub ? h('span', { style: { color: 'var(--t3)', fontWeight: 400 } }, ' › ' + curSub.name) : null))
               : h('span', { style: { flex: 1, color: 'var(--t3)', fontSize: '.9rem' } }, 'Pilih kategori'),
@@ -4566,7 +4640,7 @@
             : x.estMonths ? 'Sekitar ' + x.estMonths + ' bulan lagi dengan tabunganmu sekarang'
             : g.wallet_id ? 'Mengikuti saldo ' + wn(W, g.wallet_id) : 'Diisi manual';
           return h('button', { key: g.id, className: 'wf-rbar wf-rbar-tombol', style: g.status === 'paused' ? { opacity: .6 } : null, onClick: function () { sDet(g) } },
-            h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true', style: { background: warnaRgba(g.color, .16) } }, ikonEmoji(g.icon || '🎯')),
+            h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true', style: { background: warnaRgba(g.color, .16) } }, h(Emo, { e: g.icon || '🎯', s: 24 })),
             h('div', { className: 'wf-rbar-isi' },
               h('div', { className: 'wf-rbar-atas' }, h('b', null, g.name), h('b', null, x.pct + '%')),
               h('div', { className: 'wf-rbar-bawah' },
@@ -4583,7 +4657,7 @@
               h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'),
               h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Ikon'), h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-              ICONS.map(function (ic) { var on = ikonEmoji(f.icon) === ic; return h('button', { key: ic, 'aria-pressed': on, onClick: function () { uf('icon', ic) }, style: { width: 40, height: 40, borderRadius: 12, border: '2px solid ' + (on ? 'var(--acc)' : 'transparent'), background: on ? 'var(--accbg)' : 'var(--bgi)', fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, ic) }))),
+              ICONS.map(function (ic) { var on = ikonEmoji(f.icon) === ic; return h('button', { key: ic, 'aria-pressed': on, onClick: function () { uf('icon', ic) }, style: { width: 40, height: 40, borderRadius: 12, border: '2px solid ' + (on ? 'var(--acc)' : 'transparent'), background: on ? 'var(--accbg)' : 'var(--bgi)', fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, h(Emo, { e: ic, s: 24 })) }))),
             h('div', { className: 'fg' }, h('label', null, 'Nama goal'), h('input', { className: 'fi', placeholder: 'Misalnya DP rumah, dana darurat', value: f.name, onChange: function (e) { uf('name', e.target.value) } })),
             h('div', { className: 'fg' }, h('label', null, 'Target'), h(NumInput, { value: f.target_amount, onChange: function (v) { uf('target_amount', v) } })),
             !f.wallet_id ? h('div', { className: 'fg' }, h('label', null, 'Sudah terkumpul'), h(NumInput, { value: f.saved_amount, onChange: function (v) { uf('saved_amount', v) } })) : null,
@@ -4628,7 +4702,7 @@
               h('button', { className: 'bi', 'aria-label': 'Ubah goal', title: 'Ubah', onClick: function () { oE(g) }, style: bulat() }, h(Ic, { n: 'edit' }))),
             h('div', { className: 'wf-kartu', style: { cursor: 'default', marginBottom: 18, gap: 18, background: gradienDompet(g.color), boxShadow: '0 12px 26px ' + warnaRgba(g.color, .24) } },
               h('div', { className: 'wf-kartu-atas', style: { alignItems: 'center' } },
-                h('span', null, h('span', { style: { fontSize: 20 } }, ikonEmoji(g.icon || '🎯')), x.isDone ? 'Tercapai' : 'Terkumpul'),
+                h('span', null, h(Emo, { e: g.icon || '🎯', s: 26 }), x.isDone ? 'Tercapai' : 'Terkumpul'),
                 h('span', { className: 'wf-chip gelap' }, x.pct + '%')),
               h('div', null,
                 h('div', { className: 'wf-angka' }, angkaRp(x.saved)),
@@ -4697,7 +4771,7 @@
                 var gp2 = gt2 > 0 ? Math.min(Math.round((gs2 / gt2) * 100), 100) : 0;
                 return h('div', { key: g.id, style: { marginBottom: 12 } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 } },
-                    h('span', { style: { fontSize: '.88rem', fontWeight: 600 } }, g.icon, ' ', g.name),
+                    h('span', { style: { fontSize: '.88rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 } }, h(Emo, { e: g.icon, s: 18 }), g.name),
                     h('span', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, gp2, '% · sisa ', fmt(Math.max(0, gt2 - gs2)))),
                   h(NumInput, { value: allocF[g.id] || '', onChange: function (v) { var gid = g.id; sAllocF(function (prev) { var n = {}; for (var x in prev) n[x] = prev[x]; n[gid] = v; return n }) }, placeholder: 'Jumlah alokasi (Rp)' }))
               })),
@@ -5659,7 +5733,7 @@
         function info(teks, warna) { return h('span',{className:'wf-judul-info',style:warna?{color:warna}:null},teks) }
         function barisBar(o) {
           return h('div',{key:o.key,className:'wf-rbar'},
-            h('span',{className:'wf-ikon kecil','aria-hidden':'true',style:o.ikonGaya||null},o.ikon),
+            h('span',{className:'wf-ikon kecil','aria-hidden':'true',style:o.ikonGaya||null},typeof o.ikon==='string'?h(Emo,{e:o.ikon,s:24}):o.ikon),
             h('div',{className:'wf-rbar-isi'},
               h('div',{className:'wf-rbar-atas'},h('b',null,o.judul),h('b',{style:{color:o.nilaiWarna||'var(--t1)'}},o.nilai)),
               h('div',{className:'wf-rbar-bawah'},h('small',null,o.sub),o.kanan?h('small',{style:o.kananGaya||null},o.kanan):null),
@@ -5753,7 +5827,7 @@
               : x.pakaiHariIni > 0 ? 'Terpakai ' + fmt(x.pakaiHariIni) + ' dari ' + fmt(x.jatah)
               : 'Jatah ' + fmt(x.jatah);
             return h('div',{key:(x.cat && x.cat.id) || i,className:'wf-rbar wf-jatah-baris'},
-              h('span',{className:'wf-ikon','aria-hidden':'true',style:{width:36,height:36,borderRadius:11,fontSize:17,background:warnaRgba(x.cat.color,.14)}},x.cat.icon||'📋'),
+              h('span',{className:'wf-ikon','aria-hidden':'true',style:{width:36,height:36,borderRadius:11,fontSize:17,background:warnaRgba(x.cat.color,.14)}},h(Emo,{e:x.cat.icon||'📋',s:22})),
               h('div',{className:'wf-rbar-isi'},
                 h('div',{className:'wf-rbar-atas'},h('b',null,x.cat.name),h('b',{style:{color:warna}},nilai)),
                 h('div',{className:'wf-rbar-bawah'},h('small',{style:habisBulan||lewat?{color:'var(--red)'}:null},sub)),
@@ -5898,7 +5972,7 @@
                 var cat=fid(C,tx.sub_category_id)||fid(C,tx.category_id);
                 var col=isInc?'var(--pos)':isTr?'var(--blu)':'var(--t1)';
                 return h('div',{key:tx.id,className:'wf-baris'},
-                  h('span',{className:'wf-ikon'+(isInc?' masuk':''),'aria-hidden':'true'},(cat&&cat.icon)||(isInc?'↗':isTr?'⇄':'↘')),
+                  h('span',{className:'wf-ikon'+(isInc?' masuk':''),'aria-hidden':'true'},(cat&&cat.icon)?h(Emo,{e:cat.icon,s:26}):(isInc?'↗':isTr?'⇄':'↘')),
                   h('div',{className:'wf-isi'},
                     h('b',null,tx.description||(cat&&cat.name)||'-'),
                     h('small',null,(cat?cat.name:(isTr?'Transfer':'Tanpa kategori')),', ',wn(W,tx.wallet_id))),
@@ -6539,7 +6613,9 @@
                   })))
             }),
           h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Tambah dompet' : 'Ubah dompet', footer: h(F, null, mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var w = mo.d; sM(null); del(w) } }, 'Hapus') : null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
-            h('div', { className: 'fg' }, h('label', null, 'Grup'), h('select', { className: 'fi', value: f.group_type, onChange: function (e) { uf(f, 'group_type', e.target.value, sF) } }, WGROUPS.map(function (g) { return h('option', { key: g.id, value: g.id }, g.ico, ' ', g.lb) }))),
+            h('div', { className: 'fg' }, h('label', null, 'Jenis dompet'),
+              h('div', { className: 'wf-pilih-grid', role: 'radiogroup', 'aria-label': 'Jenis dompet' },
+                WGROUPS.map(function (g) { var on = f.group_type === g.id; return h('button', { key: g.id, type: 'button', role: 'radio', 'aria-checked': on, className: on ? 'on' : '', onClick: function () { uf(f, 'group_type', g.id, sF) } }, h(Emo, { e: g.ico, s: 32 }), h('span', null, g.lb)) }))),
             h('div', { className: 'fg' }, h('label', null, 'Nama'), h('input', { className: 'fi', value: f.name, onChange: function (e) { uf(f, 'name', e.target.value, sF) } })),
             h('div', { className: 'fg' }, h('label', null, 'Saldo (Rp)'), h(NumInput, { value: f.balance, onChange: function (v) { uf(f, 'balance', v, sF) } })),
             h('div', { className: 'fg' }, h('label', null, 'Warna'), h('div', { className: 'clr' }, COLORS.map(function (c) { return h('div', { key: c, className: 'co' + (f.color === c ? ' sel' : ''), style: { background: c }, onClick: function () { uf(f, 'color', c, sF) } }) })))),
@@ -7521,7 +7597,7 @@
                 cs.map(function (c) {
                   var pct = actTot > 0 ? Math.round(c.total / actTot * 100) : 0;
                   return h('button', { key: c.id, className: 'wf-rbar wf-rbar-tombol', onClick: function () { sEx(c.id); sSd(null) } },
-                    h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true' }, c.icon),
+                    h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true' }, h(Emo, { e: c.icon, s: 24 })),
                     h('div', { className: 'wf-rbar-isi' },
                       h('div', { className: 'wf-rbar-atas' }, h('b', null, c.name), h('b', { style: { color: warnaNilai } }, fmt(c.total))),
                       h('div', { className: 'wf-rbar-bawah' }, h('small', null, c.count + ' transaksi'), h('small', null, pct + '%')),
@@ -7529,7 +7605,7 @@
                     h(Ic, { n: 'chevr' }));
                 }))),
 
-          h(Mod, { open: !!katBuka, onClose: function () { sEx(null); sSd(null) }, title: katBuka ? katBuka.icon + ' ' + katBuka.name : '' },
+          h(Mod, { open: !!katBuka, onClose: function () { sEx(null); sSd(null) }, title: katBuka ? h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 10 } }, h(Emo, { e: katBuka.icon, s: 30 }), katBuka.name) : '' },
             katBuka ? h(F, null,
               h('div', { className: 'wf-rinci-ring' },
                 h('div', null, h('small', null, keluar ? 'Total keluar' : 'Total masuk'), h('b', null, fmtPendek(katBuka.total))),
@@ -8545,7 +8621,7 @@
           return h('div', null,
             anomalies.slice(0, 4).map(function (a, i) {
               return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--brd)' } },
-                h('div', { style: { width: 32, height: 32, borderRadius: 8, background: 'var(--redbg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, flexShrink: 0 } }, a.icon || '⚠️'),
+                h('div', { style: { width: 32, height: 32, borderRadius: 8, background: 'var(--redbg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, flexShrink: 0 } }, h(Emo, { e: a.icon || '⚠️', s: 20 })),
                 h('div', { style: { flex: 1 } },
                   h('div', { style: { fontSize: '.84rem', fontWeight: 600 } }, a.cat),
                   h('div', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, 'Rata-rata: ', fmt(Math.round(a.avg)), ' · Bulan ini: ', fmt(Math.round(a.cur)))),
@@ -8643,7 +8719,7 @@
                 var cat = fid(C, tx.sub_category_id) || fid(C, tx.category_id);
                 var masuk = tx.type === 'income';
                 return h('div', { key: i, className: 'wf-ai-tx' },
-                  h('span', { className: 'wf-ikon' + (masuk ? ' masuk' : ''), 'aria-hidden': 'true' }, (cat && cat.icon) || (masuk ? '↗' : '↘')),
+                  h('span', { className: 'wf-ikon' + (masuk ? ' masuk' : ''), 'aria-hidden': 'true' }, (cat && cat.icon) ? h(Emo, { e: cat.icon, s: 22 }) : (masuk ? '↗' : '↘')),
                   h('div', { className: 'wf-isi' },
                     h('b', null, tx.description || (cat && cat.name) || 'Transaksi'),
                     h('small', null, cat ? cat.name : 'Belum ada kategori', ', ', tx.wallet_id ? wn(W, tx.wallet_id) : 'pilih dompet')),
@@ -8843,20 +8919,20 @@
               shown.map(function (cat) {
                 var subs = getSubs(cat.id); var u = pakai[cat.id];
                 return h('div', { key: cat.id, className: 'wf-rbar', style: { alignItems: 'flex-start' } },
-                  h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true', style: { background: warnaRgba(cat.color, .14) } }, cat.icon || '📋'),
+                  h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true', style: { background: warnaRgba(cat.color, .14) } }, h(Emo, { e: cat.icon || '📋', s: 24 })),
                   h('div', { className: 'wf-rbar-isi' },
                     h('button', { className: 'wf-kat-judul', onClick: function () { oE(cat) } },
                       h('b', null, cat.name),
                       h('small', null, u ? u.n + ' transaksi bulan ini, ' + fmtPendek(u.total) : 'Belum dipakai bulan ini')),
                     subs.length ? h('div', { className: 'wf-kat-sub' },
-                      subs.map(function (sb2) { return h('button', { key: sb2.id, title: 'Ubah ' + sb2.name, onClick: function () { oE(sb2) } }, (sb2.icon && sb2.icon !== '📋') ? sb2.icon + ' ' : '', sb2.name) })) : null),
+                      subs.map(function (sb2) { return h('button', { key: sb2.id, title: 'Ubah ' + sb2.name, onClick: function () { oE(sb2) } }, (sb2.icon && sb2.icon !== '📋') ? h(Emo, { e: sb2.icon, s: 16 }) : null, sb2.name) })) : null),
                   h('button', { className: 'bi', 'aria-label': 'Ubah ' + cat.name, title: 'Ubah', onClick: function () { oE(cat) }, style: { color: 'var(--t3)', marginTop: 2 } }, h(Ic, { n: 'chevr' })));
               })),
           // Form modal
           h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Tambah kategori' : (mo && mo.d && mo.d.parent_id ? 'Ubah sub-kategori' : 'Ubah kategori'), footer: h(F, null, mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var c = mo.d; sM(null); del(c) } }, 'Hapus') : null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Tipe'), h('div', { className: 'tabs' }, h('button', { className: 'tab' + (f.type === 'expense' ? ' act' : ''), onClick: function () { ufx('type', 'expense') } }, 'Pengeluaran'), h('button', { className: 'tab' + (f.type === 'income' ? ' act' : ''), onClick: function () { ufx('type', 'income') } }, 'Pemasukan'))),
             h('div', { className: 'fr' },
-              h('div', { className: 'fg' }, h('label', null, 'Icon (emoji)'), h('input', { className: 'fi', value: f.icon, onChange: function (e) { ufx('icon', e.target.value) }, style: { fontSize: '1.2rem', textAlign: 'center' } })),
+              h('div', { className: 'fg' }, h('label', null, 'Ikon (emoji)'), h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } }, h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { flex: 'none' } }, h(Emo, { e: f.icon || '📋', s: 26 })), h('input', { className: 'fi', value: f.icon, onChange: function (e) { ufx('icon', e.target.value) }, style: { fontSize: '1.2rem', textAlign: 'center' } }))),
               h('div', { className: 'fg' }, h('label', null, 'Nama Kategori'), h('input', { className: 'fi', placeholder: 'cth: Makan, Gaji...', value: f.name, onChange: function (e) { ufx('name', e.target.value) } }))),
             h('div', { className: 'fg' }, h('label', null, 'Warna'), h('div', { className: 'clr' }, COLORS.map(function (c) { return h('div', { key: c, className: 'co' + (f.color === c ? ' sel' : ''), style: { background: c }, onClick: function () { ufx('color', c) } }) }))),
             // Sub-category toggle (only for add, or when editing non-sub)
@@ -8873,7 +8949,7 @@
                 C.filter(function (c) { return c.parent_id === mo.d.id }).length === 0 ? h('div', { style: { padding: '10px 14px', fontSize: '.8rem', color: 'var(--t3)' } }, 'Belum ada sub-kategori') :
                   C.filter(function (c) { return c.parent_id === mo.d.id }).map(function (s, i, arr) {
                     return h('div', { key: s.id, style: { display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderBottom: i < arr.length - 1 ? '1px solid var(--brd)' : '' } },
-                      h('span', { style: { fontSize: 13 } }, s.icon || '📋'),
+                      h(Emo, { e: s.icon || '📋', s: 18 }),
                       h('span', { style: { flex: 1, fontSize: '.84rem', fontWeight: 500 } }, s.name),
                       h('button', { className: 'bi', style: { color: 'var(--red)' }, onClick: function () { delSub(s) } }, h(Ic, { n: 'trash' })))
                   })),
@@ -9068,7 +9144,7 @@
                   // Parent header — clickable to expand
                   h('div', { style: { padding: '14px 16px', cursor: subs.length > 0 ? 'pointer' : 'default' }, onClick: function () { if (subs.length > 0) { var n = {}; for (var x in exp) n[x] = exp[x]; n[par.id] = !exp[par.id]; sExp(n) } } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 } },
-                      h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12 } }, par.icon || '📋'),
+                      h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12 } }, h(Emo, { e: par.icon || '📋', s: 24 })),
                       h('div', { style: { flex: 1 } },
                         h('div', { style: { fontWeight: 700, fontSize: '.9rem', display: 'flex', alignItems: 'center', gap: 6 } }, par.name,
                           subBudgets.length > 0 ? h('span', { style: { fontSize: '.65rem', background: 'var(--blubg)', color: 'var(--blu)', padding: '1px 5px', borderRadius: 4 } }, subBudgets.length + ' sub') : null,
@@ -9102,7 +9178,7 @@
                         }
                       },
                         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: subB ? 6 : 0 } },
-                          h('div', { style: { fontSize: 12, flexShrink: 0 } }, sub.icon || '↳'),
+                          h('span', { style: { flexShrink: 0, display: 'inline-flex' } }, sub.icon ? h(Emo, { e: sub.icon, s: 18 }) : '↳'),
                           h('span', { style: { flex: 1, fontSize: '.84rem', fontWeight: 500 } }, sub.name),
                           subB ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
                             h('span', { style: { fontSize: '.8rem', color: subCol, fontWeight: 700 } }, subPct + '%'),
@@ -9140,7 +9216,7 @@
                       var sp = spentParent(par.id);
                       return h('div', { key: par.id, className: 'cd', style: { marginBottom: 8, padding: '12px 14px', borderLeft: '3px solid var(--org)' } },
                         h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
-                          h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12 } }, par.icon || '📋'),
+                          h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12 } }, h(Emo, { e: par.icon || '📋', s: 24 })),
                           h('div', { style: { flex: 1 } },
                             h('div', { style: { fontWeight: 700, fontSize: '.88rem' } }, par.name),
                             h('div', { style: { fontSize: '.72rem', color: 'var(--org)', fontWeight: 600, marginTop: 2 } }, fmt(sp), ' bulan ini · tidak dibudgetkan')),
@@ -9167,7 +9243,7 @@
                         key: par.id, onClick: function () { sSelPar(par.id); ufb('category_id', par.id) },
                         style: { padding: '12px 8px', border: '2px solid var(--brd)', borderRadius: 10, background: 'var(--bgc)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, transition: 'all .15s' }
                       },
-                        h('div', { style: { width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 } }, par.icon || '📋'),
+                        h('div', { style: { width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 } }, h(Emo, { e: par.icon || '📋', s: 28 })),
                         h('div', { style: { fontSize: '.72rem', fontWeight: 600, textAlign: 'center', color: 'var(--t1)', lineHeight: 1.2 } }, par.name),
                         C.filter(function (c) { return c.parent_id === par.id }).length > 0 ?
                           h('div', { style: { fontSize: '.62rem', color: 'var(--t3)' } }, C.filter(function (c) { return c.parent_id === par.id }).length, ' sub') : null)
@@ -9202,7 +9278,7 @@
                             key: sub.id, onClick: function () { ufb('category_id', sub.id) },
                             style: { padding: '7px 12px', borderRadius: 8, border: '2px solid ' + (isSel ? 'var(--acc)' : 'var(--brd)'), background: isSel ? 'var(--accbg)' : 'var(--bgc)', cursor: 'pointer', fontSize: '.8rem', fontWeight: isSel ? 700 : 400, color: isSel ? 'var(--acc)' : 'var(--t1)', display: 'flex', alignItems: 'center', gap: 5, transition: 'all .15s' }
                           },
-                            h('span', null, sub.icon || '📋'),
+                            h(Emo, { e: sub.icon || '📋', s: 18 }),
                             h('span', null, sub.name))
                         }))) : null)),
             h('div', { className: 'fg' }, h('label', null, 'Batas Budget (Rp)'), h(NumInput, { value: f.amount, onChange: function (v) { ufb('amount', v) } })),
@@ -9220,7 +9296,7 @@
               h('div', { className: 'fg' }, h('label', null, 'Bulan'), h('select', { className: 'fi', value: f.target_month, onChange: function (e) { ufb('target_month', Number(e.target.value)) } }, MOS.map(function (mn, i) { return h('option', { key: i, value: i + 1 }, mn) }))),
               h('div', { className: 'fg' }, h('label', null, 'Tahun'), h('input', { className: 'fi', type: 'number', value: f.target_year, onChange: function (e) { ufb('target_year', Number(e.target.value)) } }))) : null),
           // Budget detail modal — shows transactions for selected budget
-          detB ? h(Mod, { open: !!detB, onClose: function () { sDetB(null) }, title: (detB.cat ? ((detB.cat.icon || '') + ' ' + detB.cat.name) : 'Anggaran'), footer: h('button', { className: 'btn bs', style: { width: '100%', justifyContent: 'center' }, onClick: function () { sDetB(null) } }, 'Tutup') },
+          detB ? h(Mod, { open: !!detB, onClose: function () { sDetB(null) }, title: (detB.cat ? h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 10 } }, h(Emo, { e: detB.cat.icon || '📋', s: 28 }), detB.cat.name) : 'Anggaran'), footer: h('button', { className: 'btn bs', style: { width: '100%', justifyContent: 'center' }, onClick: function () { sDetB(null) } }, 'Tutup') },
             // Compact summary row + progress bar
             h('div', { style: { background: 'var(--bgi)', borderRadius: 8, padding: '8px 12px', marginBottom: 10 } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '.72rem', marginBottom: 6 } },
