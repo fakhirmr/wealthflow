@@ -21,6 +21,19 @@ function json(obj, status) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
 }
 
+function normalizeAppUrl(raw) {
+  var v = String(raw || '').trim().replace(/\/+$/, '');
+  if (!v) return 'https://wealthflow.me';
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  try {
+    var u = new URL(v);
+    if ((u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.indexOf('.') >= 0) {
+      return u.origin;
+    }
+  } catch (e) { /* pakai default jika APP_URL tidak valid */ }
+  return 'https://wealthflow.me';
+}
+
 export default async function handler(req) {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
@@ -31,7 +44,7 @@ export default async function handler(req) {
   var SB_URL = process.env.SUPABASE_URL;
   var SB_ANON = process.env.SUPABASE_ANON_KEY;
   var SB_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  var APP_URL = process.env.APP_URL || 'https://wealthflow.me';
+  var APP_URL = normalizeAppUrl(process.env.APP_URL);
 
   if (!SERVER_KEY || !SB_URL || !SB_ANON || !SB_SERVICE) {
     return json({ error: 'server_misconfig', detail: 'Environment variables belum lengkap' }, 500);
