@@ -2660,6 +2660,40 @@
       color: var(--acc)
     }
 
+    /* Logo bank: pelat putih di kartu dompet, kotak putih di daftar */
+    .wf-logo-plat {
+      flex: none;
+      height: 36px;
+      max-width: 108px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .14)
+    }
+
+    .wf-logo-plat img {
+      display: block;
+      height: 24px;
+      max-width: 88px;
+      object-fit: contain
+    }
+
+    .wf-ikon.wf-ikon-logo {
+      background: #fff;
+      border: 1px solid var(--brd);
+      padding: 5px
+    }
+
+    .wf-ikon.wf-ikon-logo img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain
+    }
+
     /* Penanda posisi kartu geser */
     .wf-titik {
       display: flex;
@@ -3645,6 +3679,61 @@
         var kand = EMO_RE.test(teks) ? emoKandidat(teks) : [];
         if (!kand.length || coba >= kand.length) return h('span', { className: 'emo-teks', style: { fontSize: Math.round(ukuran * .85) } }, teks);
         return h('img', { className: 'emo', src: EMO_CDN + kand[coba] + '.webp', alt: '', width: ukuran, height: ukuran, loading: 'lazy', decoding: 'async', draggable: false, onError: function () { sCoba(coba + 1) } });
+      }
+      /* Logo bank & e-wallet (berkas di /logo, sumber Wikimedia Commons, lihat
+         logo/SUMBER.md). Dicocokkan dari nama dompet; logo unggahan pengguna
+         (kolom wallets.logo) selalu didahulukan. Pola yang lebih spesifik di atas
+         (BSI sebelum Mandiri). DANA hanya untuk dompet E-Wallet, supaya dompet
+         bernama "Dana darurat" tidak ikut berlogo DANA. */
+      var LOGO_BANK = [
+        { f: 'bsi.svg', re: /\bbsi\b|syariah indonesia/ },
+        { f: 'bca.svg', re: /\bbca\b|central asia|tahapan|klikbca/ },
+        { f: 'mandiri.svg', re: /mandiri|livin/ },
+        { f: 'bni.svg', re: /\bbni\b|negara indonesia/ },
+        { f: 'bri.svg', re: /\bbri\b|rakyat indonesia|brimo/ },
+        { f: 'btn.svg', re: /\bbtn\b|tabungan negara/ },
+        { f: 'cimb.svg', re: /cimb|octo ?mobile/ },
+        { f: 'permata.svg', re: /permata/ },
+        { f: 'danamon.svg', re: /danamon/ },
+        { f: 'jago.svg', re: /\bjago\b/ },
+        { f: 'seabank.svg', re: /sea ?bank/ },
+        { f: 'ocbc.svg', re: /ocbc|nisp/ },
+        { f: 'kaltimtara.png', re: /kaltimtara|bpd kaltim|bank ?kaltim/ },
+        { f: 'gopay.svg', re: /go ?pay/ },
+        { f: 'ovo.svg', re: /\bovo\b/ },
+        { f: 'dana.svg', re: /\bdana\b/, hanyaEwallet: true },
+        { f: 'linkaja.svg', re: /link ?aja/ }
+      ];
+      function logoOtomatis(nama, grup) {
+        var n = String(nama || '').toLowerCase().trim();
+        for (var i = 0; i < LOGO_BANK.length; i++) {
+          var x = LOGO_BANK[i];
+          if (x.hanyaEwallet && grup !== 'ewallet' && n !== 'dana') continue;
+          if (x.re.test(n)) return '/logo/' + x.f;
+        }
+        return null;
+      }
+      function logoDompet(w) { return w ? (w.logo || logoOtomatis(w.name, w.group_type)) : null }
+      /* Logo unggahan dikecilkan di perangkat (sisi terpanjang maks. 160 px) lalu
+         disimpan sebagai data URL; WebP bila peramban bisa, PNG bila tidak. */
+      function kecilkanLogo(file, selesai) {
+        var rd = new FileReader();
+        rd.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var sk = Math.min(1, 160 / Math.max(img.width, img.height));
+            var cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(img.width * sk)); cv.height = Math.max(1, Math.round(img.height * sk));
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            var url = cv.toDataURL('image/webp', .9);
+            if (url.indexOf('data:image/webp') !== 0) url = cv.toDataURL('image/png');
+            selesai(url.length <= 200000 ? url : null);
+          };
+          img.onerror = function () { selesai(null) };
+          img.src = rd.result;
+        };
+        rd.onerror = function () { selesai(null) };
+        rd.readAsDataURL(file);
       }
       function namaPanggil(u) {
         var dpn = String((u && u.email) || '').split('@')[0].split(/[._\-+0-9]/).filter(Boolean)[0] || '';
@@ -5956,7 +6045,7 @@
                 var wb=Number(w.balance)||0;
                 var g=WGROUPS.find(function(x){return x.id===w.group_type})||{lb:'Lainnya'};
                 return h('div',{key:w.id,className:'wf-rbar'},
-                  h('span',{className:'wf-ikon kecil','aria-hidden':'true',style:{background:warnaRgba(w.color,.14),color:w.color||'var(--acc)'}},h(Ic,{n:w.group_type==='card'?'card':'wallet'})),
+                  logoDompet(w)?h('span',{className:'wf-ikon kecil wf-ikon-logo','aria-hidden':'true'},h('img',{src:logoDompet(w),alt:''})):h('span',{className:'wf-ikon kecil','aria-hidden':'true',style:{background:warnaRgba(w.color,.14),color:w.color||'var(--acc)'}},h(Ic,{n:w.group_type==='card'?'card':'wallet'})),
                   h('div',{className:'wf-isi'},h('b',null,w.name),h('small',null,g.lb)),
                   h('b',{style:{flexShrink:0,fontSize:'1rem',color:wb>=0?'var(--t1)':'var(--red)'}},fmt(wb)));
               })));
@@ -6514,9 +6603,27 @@
           var el = geserRef.current; if (!el || !el.firstChild) return;
           el.scrollBy({ left: arah * (el.firstChild.offsetWidth + 12), behavior: 'smooth' });
         }
-        function oA() { sF({ name: '', balance: '', color: COLORS[Math.floor(Math.random() * COLORS.length)], group_type: 'cash' }); sM({ m: 'add' }) }
-        function oE(w) { sF({ name: w.name, balance: numStr(w.balance), color: w.color || COLORS[0], group_type: w.group_type || 'others' }); sM({ m: 'edit', d: w }) }
-        function save() { if (!UID) { t('Sesi habis, login ulang', 'err'); return } if (!f.name.trim()) { t('Nama wajib', 'err'); return } var upd = { name: f.name.trim(), balance: Number(f.balance) || 0, color: f.color, group_type: f.group_type }; if (mo.m === 'add') { upd.user_id = UID; sb.from('wallets').insert(upd).then(function (r) { if (r.error) { t(r.error.message, 'err'); return } t('Ditambahkan'); sM(null); rW() }) } else { var oldBal = Number(mo.d.balance) || 0; var newBal = Number(f.balance) || 0; var diff = newBal - oldBal; sb.from('wallets').update(upd).eq('id', mo.d.id).then(function (r) { if (r.error) { t(r.error.message, 'err'); return } if (diff !== 0) { var adjTx = { user_id: UID, type: diff > 0 ? 'income' : 'expense', wallet_id: mo.d.id, amount: Math.abs(diff), description: '⚙️ Penyesuaian saldo', date: td() }; sb.from('transactions').insert(adjTx).then(function (tr) { if (tr.error) console.log('Adj err:', tr.error.message); t('Diperbarui'); sM(null); rW(); rT() }) } else { t('Diperbarui'); sM(null); rW() } }) } }
+        function oA() { sF({ name: '', balance: '', color: COLORS[Math.floor(Math.random() * COLORS.length)], group_type: 'cash', logo: '' }); sM({ m: 'add' }) }
+        function oE(w) { sF({ name: w.name, balance: numStr(w.balance), color: w.color || COLORS[0], group_type: w.group_type || 'others', logo: w.logo || '' }); sM({ m: 'edit', d: w }) }
+        /* Kolom logo baru ada setelah supabase-logo-dompet-setup.sql dijalankan.
+           Sebelum itu, simpan tetap berhasil tanpa logo dan pengguna diberi tahu. */
+        function simpanDompet(jenis, upd, id) {
+          function q(u) { return jenis === 'insert' ? sb.from('wallets').insert(u) : sb.from('wallets').update(u).eq('id', id) }
+          return q(upd).then(function (r) {
+            if (r.error && ('logo' in upd) && /logo/i.test(r.error.message || '')) {
+              t('Logo belum bisa disimpan. Jalankan supabase-logo-dompet-setup.sql di Supabase.', 'err');
+              var u2 = Object.assign({}, upd); delete u2.logo; return q(u2);
+            }
+            return r;
+          });
+        }
+        var logoRef = useRef(null);
+        function pilihLogo(e) {
+          var file = e.target.files && e.target.files[0]; e.target.value = '';
+          if (!file) return;
+          kecilkanLogo(file, function (url) { if (!url) { t('Gambar tidak bisa dipakai. Coba berkas PNG atau JPG lain.', 'err'); return } uf(f, 'logo', url, sF) });
+        }
+        function save() { if (!UID) { t('Sesi habis, login ulang', 'err'); return } if (!f.name.trim()) { t('Nama wajib', 'err'); return } var upd = { name: f.name.trim(), balance: Number(f.balance) || 0, color: f.color, group_type: f.group_type }; if ((f.logo || '') !== ((mo.d && mo.d.logo) || '')) upd.logo = f.logo || null; if (mo.m === 'add') { upd.user_id = UID; simpanDompet('insert', upd).then(function (r) { if (r.error) { t(r.error.message, 'err'); return } t('Ditambahkan'); sM(null); rW() }) } else { var oldBal = Number(mo.d.balance) || 0; var newBal = Number(f.balance) || 0; var diff = newBal - oldBal; simpanDompet('update', upd, mo.d.id).then(function (r) { if (r.error) { t(r.error.message, 'err'); return } if (diff !== 0) { var adjTx = { user_id: UID, type: diff > 0 ? 'income' : 'expense', wallet_id: mo.d.id, amount: Math.abs(diff), description: '⚙️ Penyesuaian saldo', date: td() }; sb.from('transactions').insert(adjTx).then(function (tr) { if (tr.error) console.log('Adj err:', tr.error.message); t('Diperbarui'); sM(null); rW(); rT() }) } else { t('Diperbarui'); sM(null); rW() } }) } }
         function del(w) {
           cf('Hapus "' + w.name + '"?\n\nTransaksi terkait akan tetap ada (wallet-nya dikosongkan).').then(function (ok) {
             if (!ok) return;
@@ -6545,7 +6652,7 @@
           return h('div', { key: w.id, role: 'button', tabIndex: 0, className: 'wf-kartu' + (kartu ? ' gelap' : ''), style: kartu ? null : { background: gradienDompet(w.color), boxShadow: '0 12px 26px ' + warnaRgba(w.color, .24) }, onClick: function () { if (p.openTxns) p.openTxns(w.id) }, onKeyDown: function (e) { if (e.key === 'Enter') { if (p.openTxns) p.openTxns(w.id) } } },
             h('div', { className: 'wf-kartu-atas' },
               h('span', { style: { fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.35, paddingBottom: 2, marginTop: -3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' } }, w.name),
-              h('span', { 'aria-hidden': 'true' }, h(Ic, { n: kartu ? 'card' : 'wallet' }))),
+              logoDompet(w) ? h('span', { className: 'wf-logo-plat', 'aria-hidden': 'true' }, h('img', { src: logoDompet(w), alt: '' })) : h('span', { 'aria-hidden': 'true' }, h(Ic, { n: kartu ? 'card' : 'wallet' }))),
             h('div', null,
               h('div', { className: 'wf-label' }, kartu ? (bal < 0 ? 'Tagihan berjalan' : 'Saldo kartu') : 'Saldo saat ini'),
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 4 } },
@@ -6606,7 +6713,7 @@
                     var bal = Number(w.balance) || 0;
                     return h('div', { key: w.id, className: 'wf-baris', style: { paddingRight: 8 } },
                       h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flex: 1, cursor: 'pointer', minWidth: 0 }, onClick: function () { if (p.openTxns) p.openTxns(w.id) }, title: 'Lihat transaksi dompet ini' },
-                        h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { background: warnaRgba(w.color, .14), color: w.color || 'var(--acc)' } }, h(Ic, { n: w.group_type === 'card' ? 'card' : 'wallet' })),
+                        logoDompet(w) ? h('span', { className: 'wf-ikon wf-ikon-logo', 'aria-hidden': 'true' }, h('img', { src: logoDompet(w), alt: '' })) : h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { background: warnaRgba(w.color, .14), color: w.color || 'var(--acc)' } }, h(Ic, { n: w.group_type === 'card' ? 'card' : 'wallet' })),
                         h('span', { style: { fontSize: '1rem', fontWeight: 600, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, w.name),
                         h('span', { style: { fontWeight: 700, fontSize: '1rem', color: bal >= 0 ? 'var(--t1)' : 'var(--red)', flexShrink: 0 } }, sembunyi ? 'Rp ••••' : fmt(bal))),
                       h('button', { className: 'bi', style: { marginLeft: 2, color: 'var(--t3)' }, onClick: function () { oE(w) }, title: 'Ubah', 'aria-label': 'Ubah ' + w.name }, h(Ic, { n: 'edit' })))
@@ -6618,6 +6725,18 @@
                 WGROUPS.map(function (g) { var on = f.group_type === g.id; return h('button', { key: g.id, type: 'button', role: 'radio', 'aria-checked': on, className: on ? 'on' : '', onClick: function () { uf(f, 'group_type', g.id, sF) } }, h(Emo, { e: g.ico, s: 32 }), h('span', null, g.lb)) }))),
             h('div', { className: 'fg' }, h('label', null, 'Nama'), h('input', { className: 'fi', value: f.name, onChange: function (e) { uf(f, 'name', e.target.value, sF) } })),
             h('div', { className: 'fg' }, h('label', null, 'Saldo (Rp)'), h(NumInput, { value: f.balance, onChange: function (v) { uf(f, 'balance', v, sF) } })),
+            (function () {
+              var otomatis = logoOtomatis(f.name, f.group_type), tampil = f.logo || otomatis;
+              return h('div', { className: 'fg' }, h('label', null, 'Logo'),
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } },
+                  h('span', { className: 'wf-ikon' + (tampil ? ' wf-ikon-logo' : ''), 'aria-hidden': 'true', style: tampil ? { width: 56, height: 56 } : { width: 56, height: 56, background: warnaRgba(f.color, .14), color: f.color } }, tampil ? h('img', { src: tampil, alt: '' }) : h(Ic, { n: 'wallet' })),
+                  h('div', { style: { flex: 1, minWidth: 0, fontSize: '.85rem', color: 'var(--t3)', lineHeight: 1.4 } },
+                    f.logo ? 'Logo unggahanmu' : otomatis ? 'Dikenali otomatis dari nama dompet' : 'Belum ada logo untuk nama ini. Unggah logo banknya sendiri.'),
+                  h('input', { ref: logoRef, type: 'file', accept: 'image/*', style: { display: 'none' }, onChange: pilihLogo }),
+                  h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 } },
+                    h('button', { type: 'button', className: 'btn bs', style: { padding: '8px 14px' }, onClick: function () { if (logoRef.current) logoRef.current.click() } }, f.logo ? 'Ganti' : 'Unggah'),
+                    f.logo ? h('button', { type: 'button', className: 'btn', style: { padding: '4px 14px', background: 'none', color: 'var(--red)' }, onClick: function () { uf(f, 'logo', '', sF) } }, 'Hapus logo') : null)));
+            })(),
             h('div', { className: 'fg' }, h('label', null, 'Warna'), h('div', { className: 'clr' }, COLORS.map(function (c) { return h('div', { key: c, className: 'co' + (f.color === c ? ' sel' : ''), style: { background: c }, onClick: function () { uf(f, 'color', c, sF) } }) })))),
           cfE,
           tfOpen ? h(TransferMod, { W: W, rW: rW, rT: p.rT, onClose: function () { sTf(false) } }) : null,
