@@ -1374,7 +1374,8 @@
     @media(min-width:769px) {
       .wf-geser {
         margin: -4px 0 -18px;
-        padding: 4px 0 40px
+        padding: 4px 0 40px;
+        scroll-padding: 0
       }
 
       .wf-geser>* {
@@ -2561,6 +2562,31 @@
 
     .wf-jatah-baris {
       padding: 9px 0
+    }
+
+    /* Panah geser kartu: hanya di perangkat bertetikus; di layar sentuh cukup digeser jari */
+    .wf-panah {
+      display: none;
+      gap: 8px
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .wf-panah {
+        display: flex
+      }
+    }
+
+    .wf-panah .bi {
+      width: 44px;
+      height: 44px;
+      background: var(--bgc);
+      color: var(--t1);
+      box-shadow: var(--csh)
+    }
+
+    .wf-panah .bi:disabled {
+      opacity: .35;
+      cursor: default
     }
 
     /* Penanda posisi kartu geser */
@@ -6390,6 +6416,21 @@
         var _hs = useState(function () { try { return localStorage.getItem('wf_saldo_sembunyi') === '1' } catch (e) { return false } }), sembunyi = _hs[0], sSembunyi = _hs[1];
         function tukarSembunyi(e) { if (e) e.stopPropagation(); var v = !sembunyi; sSembunyi(v); try { localStorage.setItem('wf_saldo_sembunyi', v ? '1' : '0') } catch (er) { } }
         var mutasiRef = useRef(null);
+        /* Di laptop deretan kartu tidak bisa digeser dengan tetikus biasa (bilah
+           gulirnya disembunyikan), jadi ada tombol panah. ujungW: posisi gulir
+           sudah di awal / akhir, untuk meredupkan panahnya. */
+        var geserRef = useRef(null);
+        var _uj = useState({ awal: true, akhir: false }), ujungW = _uj[0], sUjungW = _uj[1];
+        function cekUjung(el) {
+          if (!el) return;
+          var n = { awal: el.scrollLeft <= 2, akhir: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 };
+          if (n.awal !== ujungW.awal || n.akhir !== ujungW.akhir) sUjungW(n);
+        }
+        useEffect(function () { cekUjung(geserRef.current) }, [W.length]);
+        function geserKe(arah) {
+          var el = geserRef.current; if (!el || !el.firstChild) return;
+          el.scrollBy({ left: arah * (el.firstChild.offsetWidth + 12), behavior: 'smooth' });
+        }
         function oA() { sF({ name: '', balance: '', color: COLORS[Math.floor(Math.random() * COLORS.length)], group_type: 'cash' }); sM({ m: 'add' }) }
         function oE(w) { sF({ name: w.name, balance: numStr(w.balance), color: w.color || COLORS[0], group_type: w.group_type || 'others' }); sM({ m: 'edit', d: w }) }
         function save() { if (!UID) { t('Sesi habis, login ulang', 'err'); return } if (!f.name.trim()) { t('Nama wajib', 'err'); return } var upd = { name: f.name.trim(), balance: Number(f.balance) || 0, color: f.color, group_type: f.group_type }; if (mo.m === 'add') { upd.user_id = UID; sb.from('wallets').insert(upd).then(function (r) { if (r.error) { t(r.error.message, 'err'); return } t('Ditambahkan'); sM(null); rW() }) } else { var oldBal = Number(mo.d.balance) || 0; var newBal = Number(f.balance) || 0; var diff = newBal - oldBal; sb.from('wallets').update(upd).eq('id', mo.d.id).then(function (r) { if (r.error) { t(r.error.message, 'err'); return } if (diff !== 0) { var adjTx = { user_id: UID, type: diff > 0 ? 'income' : 'expense', wallet_id: mo.d.id, amount: Math.abs(diff), description: '⚙️ Penyesuaian saldo', date: td() }; sb.from('transactions').insert(adjTx).then(function (tr) { if (tr.error) console.log('Adj err:', tr.error.message); t('Diperbarui'); sM(null); rW(); rT() }) } else { t('Diperbarui'); sM(null); rW() } }) } }
@@ -6413,6 +6454,7 @@
           var el = e.currentTarget, k = el.firstChild; if (!k) return;
           var i = Math.max(0, Math.min(W.length - 1, Math.round(el.scrollLeft / (k.offsetWidth + 12))));
           if (i !== idxW) sIdxW(i);
+          cekUjung(el);
         }
         function kartuDompet(w) {
           var bal = Number(w.balance) || 0, kartu = w.group_type === 'card';
@@ -6434,11 +6476,15 @@
         return h(F, null,
           h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap' } },
             h('div', null, h('h2', null, 'Dompet')),
-            h('button', { className: 'bi', 'aria-label': 'Tambah dompet', title: 'Tambah dompet', onClick: oA, style: { width: 44, height: 44, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)' } }, h(Ic, { n: 'plus' }))),
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+              W.length > 1 ? h('div', { className: 'wf-panah' },
+                h('button', { className: 'bi', 'aria-label': 'Dompet sebelumnya', title: 'Sebelumnya', disabled: ujungW.awal, onClick: function () { geserKe(-1) } }, h(Ic, { n: 'chevl' })),
+                h('button', { className: 'bi', 'aria-label': 'Dompet berikutnya', title: 'Berikutnya', disabled: ujungW.akhir, onClick: function () { geserKe(1) } }, h(Ic, { n: 'chevr' }))) : null,
+              h('button', { className: 'bi', 'aria-label': 'Tambah dompet', title: 'Tambah dompet', onClick: oA, style: { width: 44, height: 44, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)' } }, h(Ic, { n: 'plus' })))),
           h('input', { ref: mutasiRef, type: 'file', accept: 'image/*', style: { display: 'none' }, onChange: function (e) { var f2 = e.target.files && e.target.files[0]; e.target.value = ''; if (f2 && p.bukaAi) p.bukaAi({ mode: 'mutation', file: f2 }) } }),
 
           W.length === 0 ? h('div', { className: 'cd', style: { marginBottom: 18 } }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '👛'), h('h3', null, 'Belum ada dompet'), h('button', { className: 'btn bp', style: { marginTop: 12 }, onClick: oA }, 'Tambah dompet'))) : h(F, null,
-            h('div', { className: 'wf-geser', role: 'region', 'aria-label': 'Daftar dompet', onScroll: geserW }, W.map(kartuDompet)),
+            h('div', { className: 'wf-geser', ref: geserRef, role: 'region', 'aria-label': 'Daftar dompet', onScroll: geserW }, W.map(kartuDompet)),
             W.length > 1 && W.length <= 10 ? h('div', { className: 'wf-titik', 'aria-hidden': 'true' }, W.map(function (w, i) { return h('span', { key: w.id, className: i === idxW ? 'on' : '' }) })) : null,
             h('div', { className: 'cd wf-aksi tiga' },
               h('button', { onClick: function () { sTf(true) } }, h('span', { className: 'ik' }, h(Ic, { n: 'transfer' })), h('span', { className: 'lb' }, 'Transfer')),
