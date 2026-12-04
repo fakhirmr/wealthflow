@@ -2532,6 +2532,37 @@
       cursor: pointer
     }
 
+    /* Kartu jatah harian */
+    .wf-jatah-angka {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      white-space: nowrap
+    }
+
+    .wf-jatah-angka small {
+      font-size: .5em;
+      font-weight: 600;
+      vertical-align: .72em;
+      margin-right: 3px
+    }
+
+    .wf-lipat.wf-lipat-kartu {
+      margin: 14px 0 0;
+      padding: 12px 0 6px;
+      border-top: 1px solid var(--brd)
+    }
+
+    .wf-lipat.wf-lipat-kartu>span:first-child {
+      font-size: 1rem;
+      color: var(--t1)
+    }
+
+    .wf-jatah-baris {
+      padding: 9px 0
+    }
+
     /* Penanda posisi kartu geser */
     .wf-titik {
       display: flex;
@@ -5664,47 +5695,52 @@
 
         cardMap.daily = function() {
           var adaJatah = jatahKat.length > 0;
+          if (!adaJatah) return bagian('Jatah belanja hari ini', tautan('Buat anggaran','budgets'), kosong('Buat anggaran untuk melihat jatah harian'));
           /* "Sisa Rp -23.667" menuntut pembacanya mengurai tanda minus untuk
              tahu keadaannya buruk. Judulnya diganti dan angkanya dibalik jadi
              positif, sama seperti yang dilakukan bot Telegram. */
           var lewatBatas = jatahSisa < 0;
           var pctPakai = jatahTotal > 0 ? Math.min(Math.round(jatahPakai / jatahTotal * 100), 100) : 0;
           var warnaSisa = jatahSisa <= 0 ? 'var(--red)' : (jatahTotal > 0 && jatahSisa / jatahTotal < .3) ? 'var(--org)' : 'var(--t1)';
-          return h('div',{className:'cd',style:{marginBottom:18,padding:'16px 18px',cursor:adaJatah?'pointer':'default'},
-              onClick:adaJatah?tukarJatah:null},
-            h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12}},
-              h('span',{style:{fontWeight:600,fontSize:'1rem'}},adaJatah&&lewatBatas?'Lewat batas hari ini':'Jatah belanja hari ini'),
-              adaJatah?h('span',{style:{fontSize:'.87rem',color:'var(--t2)',whiteSpace:'nowrap'}},lewatBatas?'lewat ':'sisa ',
-                h('b',{style:{fontSize:'1.05rem',fontWeight:700,color:warnaSisa}},fmt(lewatBatas?-jatahSisa:jatahSisa))):null),
-            adaJatah
-              ?h(F,null,
-                h('div',{className:'wf-bar',style:{margin:'12px 0 10px'}},h('div',{style:{width:pctPakai+'%',background:dailyColor}})),
-                h('div',{style:{display:'flex',justifyContent:'space-between',gap:8,fontSize:'.87rem',color:'var(--t2)'}},
-                  h('span',null,'Terpakai ',fmt(jatahPakai),' dari ',fmt(jatahTotal)),
-                  h('span',{style:{whiteSpace:'nowrap'}},daysLeft,' hari lagi')))
-              :h('div',{style:{fontSize:'.9rem',color:'var(--t2)',marginTop:8}},'Buat anggaran untuk melihat jatah harian'),
-
-            // Baris pembuka. Tanpa penanda ini rinciannya tak akan pernah ditemukan.
-            adaJatah?h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',fontSize:'.7rem',color:'var(--t3)',marginTop:10,paddingTop:10,borderTop:'1px solid var(--brd)'}},
-              h('span',null,jatahKat.length,' kategori',jatahBuka?'':' · ketuk untuk rincian'),
-              h('span',{style:{fontSize:'.6rem'}},jatahBuka?'▲':'▼')):null,
-
-            adaJatah&&jatahBuka?h('div',{style:{marginTop:10}},
-              h('div',{style:{fontSize:'.7rem',color:'var(--t3)',marginBottom:10}},
-                'Jatah ',fmt(jatahTotal),' · terpakai ',fmt(jatahPakai)),
-              jatahKat.map(function(x,i){
-                var col=x.sisaHariIni<=0?'var(--red)':x.pct>=75?'var(--org)':(x.cat.color||'var(--acc)');
-                return h('div',{key:i,style:{marginBottom:9}},
-                  h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'baseline',fontSize:'.75rem',marginBottom:3,gap:8}},
-                    h('span',{style:{fontWeight:600,display:'flex',alignItems:'center',gap:4,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},(x.cat.icon||''),' ',x.cat.name),
-                    h('span',{style:{flexShrink:0,fontWeight:700,color:col}},
-                      x.sisaHariIni>0?fmt(x.sisaHariIni):'habis',
-                      h('span',{style:{fontWeight:400,color:'var(--t3)'}},' / ',fmt(x.jatah)))),
-                  h('div',{style:{height:5,background:'var(--bgi)',borderRadius:3,overflow:'hidden'}},
-                    h('div',{style:{height:'100%',width:x.pct+'%',background:col,borderRadius:3,transition:'width .5s'}})));
-              }),
+          var habisN = jatahKat.filter(function(x){ return x.jatah <= 0 || x.sisaHariIni <= 0 }).length;
+          /* Rincian per kategori. Dulu tiap baris menulis "Rp5.357 / Rp5.357" dengan
+             warna kategori masing-masing dan bilah yang hampir selalu kosong, jadi
+             yang terlihat cuma warna-warni. Sekarang nominal sisa hitam (oranye bila
+             mepet, merah bila habis), keterangan dalam kalimat, bilah hanya bila
+             hari ini sudah ada yang terpakai. */
+          function barisJatah(x, i) {
+            var habisBulan = x.jatah <= 0, lewat = !habisBulan && x.sisaHariIni < 0;
+            var bahaya = habisBulan || x.sisaHariIni <= 0;
+            var warna = bahaya ? 'var(--red)' : x.pct >= 75 ? 'var(--org)' : 'var(--t1)';
+            var nilai = habisBulan ? 'Habis' : lewat ? '-Rp' + fmtAngka(-x.sisaHariIni) : 'Rp' + fmtAngka(x.sisaHariIni);
+            var sub = habisBulan ? 'Anggaran bulan ini sudah terpakai'
+              : lewat ? 'Lewat dari jatah ' + fmt(x.jatah)
+              : x.pakaiHariIni > 0 ? 'Terpakai ' + fmt(x.pakaiHariIni) + ' dari ' + fmt(x.jatah)
+              : 'Jatah ' + fmt(x.jatah);
+            return h('div',{key:(x.cat && x.cat.id) || i,className:'wf-rbar wf-jatah-baris'},
+              h('span',{className:'wf-ikon','aria-hidden':'true',style:{width:36,height:36,borderRadius:11,fontSize:17,background:warnaRgba(x.cat.color,.14)}},x.cat.icon||'📋'),
+              h('div',{className:'wf-rbar-isi'},
+                h('div',{className:'wf-rbar-atas'},h('b',null,x.cat.name),h('b',{style:{color:warna}},nilai)),
+                h('div',{className:'wf-rbar-bawah'},h('small',{style:habisBulan||lewat?{color:'var(--red)'}:null},sub)),
+                x.pakaiHariIni > 0 ? h('div',{className:'wf-bar tipis',style:{height:4,marginTop:5}},
+                  h('div',{style:{width:x.pct+'%',background:bahaya?'var(--red)':x.pct>=75?'var(--org)':(x.cat.color||'var(--acc)')}})) : null));
+          }
+          return bagian(lewatBatas ? 'Lewat batas hari ini' : 'Jatah belanja hari ini', info(daysLeft + ' hari lagi'),
+            h(F,null,
+              h('div',{style:{display:'flex',alignItems:'baseline',gap:'4px 10px',flexWrap:'wrap'}},
+                h('span',{className:'wf-jatah-angka',style:{color:warnaSisa}},angkaRp(Math.abs(jatahSisa))),
+                h('span',{style:{fontSize:'.9rem',color:'var(--t2)'}},lewatBatas ? 'di atas jatah ' + fmt(jatahTotal) : 'bisa dipakai dari ' + fmt(jatahTotal))),
+              h('div',{className:'wf-bar',style:{margin:'12px 0 8px'}},h('div',{style:{width:pctPakai+'%',background:dailyColor}})),
+              h('div',{style:{display:'flex',justifyContent:'space-between',gap:8,fontSize:'.85rem',color:'var(--t3)'}},
+                h('span',null,'Terpakai ',fmt(jatahPakai)),
+                habisN ? h('span',{style:{color:'var(--red)',fontWeight:600}},habisN,' kategori habis') : h('span',null,'Semua kategori aman')),
+              h('button',{className:'wf-lipat wf-lipat-kartu','aria-expanded':jatahBuka,onClick:tukarJatah},
+                h('span',null,'Per kategori'),
+                h('span',{className:'wf-judul-info'},jatahKat.length,' kategori'),
+                h(Ic,{n:jatahBuka?'chevd':'chevr'})),
+              jatahBuka ? h('div',null,jatahKat.map(barisJatah)) : null,
               h('div',{className:'wf-rinci'},h('span',null,'Sisa anggaran bulan ini'),
-                h('b',{style:{color:totalBudget-budgetSpent>=0?'var(--t1)':'var(--red)'}},fmt(totalBudget-budgetSpent)))):null);
+                h('b',{style:{color:totalBudget-budgetSpent>=0?'var(--t1)':'var(--red)'}},fmt(totalBudget-budgetSpent)))));
         };
 
         cardMap.emergency = function() {
