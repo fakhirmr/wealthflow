@@ -6544,7 +6544,7 @@
           var g = WGROUPS.find(function (x) { return x.id === w.group_type }) || { lb: 'Lainnya' };
           return h('div', { key: w.id, role: 'button', tabIndex: 0, className: 'wf-kartu' + (kartu ? ' gelap' : ''), style: kartu ? null : { background: gradienDompet(w.color), boxShadow: '0 12px 26px ' + warnaRgba(w.color, .24) }, onClick: function () { if (p.openTxns) p.openTxns(w.id) }, onKeyDown: function (e) { if (e.key === 'Enter') { if (p.openTxns) p.openTxns(w.id) } } },
             h('div', { className: 'wf-kartu-atas' },
-              h('span', { style: { fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' } }, w.name),
+              h('span', { style: { fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.35, paddingBottom: 2, marginTop: -3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' } }, w.name),
               h('span', { 'aria-hidden': 'true' }, h(Ic, { n: kartu ? 'card' : 'wallet' }))),
             h('div', null,
               h('div', { className: 'wf-label' }, kartu ? (bal < 0 ? 'Tagihan berjalan' : 'Saldo kartu') : 'Saldo saat ini'),
