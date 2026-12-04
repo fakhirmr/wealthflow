@@ -2589,6 +2589,27 @@
       cursor: default
     }
 
+    /* Baris keterangan: label kiri, nilai kanan, bergaris tipis (rincian goal) */
+    .wf-info-baris {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 12px 0;
+      font-size: .93rem;
+      color: var(--t2)
+    }
+
+    .wf-info-baris+.wf-info-baris {
+      border-top: 1px solid var(--brd)
+    }
+
+    .wf-info-baris b {
+      color: var(--t1);
+      font-weight: 700;
+      text-align: right
+    }
+
     /* Penanda posisi kartu geser */
     .wf-titik {
       display: flex;
@@ -3544,6 +3565,13 @@
           return ((baru[b.w.id] || 0) - (baru[a.w.id] || 0)) || ((semua[b.w.id] || 0) - (semua[a.w.id] || 0)) || (a.i - b.i);
         }).map(function (x) { return x.w });
       }
+      /* Emoji satu karakter tanpa penanda gaya (U+FE0F), seperti 🛡 dan 🏖, tampil
+         sebagai simbol hitam putih di sebagian perangkat. Penandanya ditambahkan
+         saat ditampilkan supaya ikon yang sudah tersimpan ikut benar. */
+      function ikonEmoji(s) {
+        var t = String(s || '');
+        return (Array.from(t).length === 1 && t.indexOf('️') < 0) ? t + '️' : t;
+      }
       function namaPanggil(u) {
         var dpn = String((u && u.email) || '').split('@')[0].split(/[._\-+0-9]/).filter(Boolean)[0] || '';
         return dpn ? dpn.charAt(0).toUpperCase() + dpn.slice(1).toLowerCase() : '';
@@ -4429,12 +4457,13 @@
         var _det = useState(null), det = _det[0], sDet = _det[1];
         var _am = useState(false), allocMo = _am[0], sAllocMo = _am[1];
         var _allocF = useState({}), allocF = _allocF[0], sAllocF = _allocF[1];
-        var defF = { name: '', icon: '🎯', target_amount: '', saved_amount: '', deadline: '', wallet_id: '', priority: 'medium', notes: '', color: '#10b981', status: 'active' };
+        var _tc = useState(false), tercapaiBuka = _tc[0], sTercapaiBuka = _tc[1]; // daftar goal tercapai, terlipat
+        var defF = { name: '', icon: '🎯', target_amount: '', saved_amount: '', deadline: '', wallet_id: '', priority: 'medium', notes: '', color: '#8b2cf5', status: 'active' };
         var _f = useState(defF), f = _f[0], sF = _f[1];
         function uf(k, v) { var n = {}; for (var x in f) n[x] = f[x]; n[k] = v; sF(n) }
 
-        var ICONS = ['🎯', '🏠', '🚗', '✈️', '💻', '📱', '👶', '🎓', '💍', '🏥', '🛡', '💰', '🏖', '🎵', '📸', '🏋️'];
-        var COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
+        var ICONS = ['🎯', '🏠', '🚗', '✈️', '💻', '📱', '👶', '🎓', '💍', '🏥', '🛡️', '💰', '🏖️', '🎵', '📸', '🏋️'];
+        var COLORS = ['#8b2cf5', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
 
         function oA() { sF(defF); sMo({ m: 'add' }) }
         function oE(g) { sF({ name: g.name || '', icon: g.icon || '🎯', target_amount: numStr(g.target_amount), saved_amount: numStr(g.saved_amount), deadline: g.deadline || '', wallet_id: g.wallet_id || '', priority: g.priority || 'medium', notes: g.notes || '', color: g.color || '#10b981', status: g.status || 'active' }); sMo({ m: 'edit', d: g }) }
@@ -4502,184 +4531,164 @@
         var eligibleGoals = active.filter(function (g) { return !g.wallet_id });
         var totalAllocated = Object.keys(allocF).reduce(function (s, k) { return s + (parseNum(allocF[k]) || 0) }, 0);
 
-        // Goal card
-        function GoalCard(g) {
-          var saved = getSaved(g); var target = Number(g.target_amount);
+        /* ═══ Tampilan baru ═══
+           Daftar: kartu ringkas semua goal, surplus bulan ini, baris goal dengan
+           bilah sesuai warnanya, yang tercapai dilipat. Rincian: kartu bergradasi
+           warna goal, analisis dan milestone sebagai baris. Goal "Ditunda" dulu
+           tidak tampil di mana pun; sekarang ikut daftar berjalan dengan tandanya. */
+        var ditunda = G.filter(function (g) { return g.status === 'paused' });
+        var PRI = { high: 'Tinggi', medium: 'Sedang', low: 'Rendah' };
+        function infoGoal(g) {
+          var saved = getSaved(g), target = Number(g.target_amount) || 0;
           var pct = target > 0 ? Math.min(Math.round((saved / target) * 100), 100) : 0;
           var remaining = Math.max(0, target - saved);
-          var isDone = g.status === 'completed' || pct >= 100;
-          // Months to goal
-          var monthsLeft = null; var deadlineStr = '';
+          var monthsLeft = null, deadlineStr = '';
           if (g.deadline) {
-            var dl = new Date(g.deadline); var diff = (dl.getFullYear() - now.getFullYear()) * 12 + (dl.getMonth() - now.getMonth());
-            monthsLeft = Math.max(0, diff); deadlineStr = dl.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            var dl = new Date(g.deadline);
+            monthsLeft = Math.max(0, (dl.getFullYear() - now.getFullYear()) * 12 + (dl.getMonth() - now.getMonth()));
+            deadlineStr = dl.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
           }
-          var monthlyNeeded = monthsLeft && monthsLeft > 0 ? Math.ceil(remaining / monthsLeft) : null;
-          var estMonths = avgSav > 0 ? Math.ceil(remaining / avgSav) : null;
-          var priCol = g.priority === 'high' ? 'var(--red)' : g.priority === 'low' ? 'var(--t3)' : 'var(--org)';
-          var priLb = g.priority === 'high' ? 'HIGH' : g.priority === 'low' ? 'LOW' : 'MED';
+          return {
+            saved: saved, target: target, pct: pct, remaining: remaining, monthsLeft: monthsLeft, deadlineStr: deadlineStr,
+            monthlyNeeded: monthsLeft && monthsLeft > 0 ? Math.ceil(remaining / monthsLeft) : null,
+            estMonths: avgSav > 0 ? Math.ceil(remaining / avgSav) : null,
+            isDone: g.status === 'completed' || pct >= 100
+          };
+        }
+        function bulat(gaya) { return Object.assign({ width: 44, height: 44, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)', flexShrink: 0 }, gaya || {}) }
 
-          return h('div', { key: g.id, className: 'cd', style: { marginBottom: 10, padding: 0, overflow: 'hidden', opacity: isDone ? .75 : 1, cursor: 'pointer' }, onClick: function () { sDet(g) } },
-            isDone ? h('div', { style: { background: 'var(--accbg)', padding: '6px 16px', fontSize: '.72rem', fontWeight: 600, color: 'var(--acc)', display: 'flex', alignItems: 'center', gap: 6 } }, '🎉 Tercapai!') : null,
-            h('div', { style: { padding: '14px 16px' } },
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 } },
-                h('div', { style: { width: 38, height: 38, borderRadius: 10, background: g.color || 'var(--acc)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 } }, g.icon || '🎯'),
-                h('div', { style: { flex: 1 } },
-                  h('div', { style: { fontWeight: 700, fontSize: '.92rem' } }, g.name),
-                  h('div', { style: { fontSize: '.72rem', color: 'var(--t3)', marginTop: 1 } },
-                    g.wallet_id ? '🔗 ' + wn(W, g.wallet_id) : 'Manual')),
-                h('div', { style: { padding: '2px 8px', borderRadius: 4, fontSize: '.65rem', fontWeight: 700, background: priCol, color: '#fff' } }, priLb)),
-              // Progress bar
-              h('div', { style: { marginBottom: 8 } },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: '.78rem' } },
-                  h('span', { style: { fontWeight: 700, color: g.color || 'var(--acc)' } }, pct + '%'),
-                  h('span', { style: { color: 'var(--t3)' } }, fmt(saved), ' / ', fmt(target))),
-                h('div', { style: { height: 8, background: 'var(--bgi)', borderRadius: 4, overflow: 'hidden' } },
-                  h('div', { style: { height: '100%', width: pct + '%', background: isDone ? 'var(--acc)' : (g.color || 'var(--acc)'), borderRadius: 4, transition: 'width .5s' } }))),
-              // Info row
-              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: '.72rem', color: 'var(--t3)' } },
-                deadlineStr ? h('span', null, '📅 ', deadlineStr) : null,
-                monthsLeft !== null ? h('span', null, '⏱ ', monthsLeft, ' bln lagi') : null,
-                monthlyNeeded ? h('span', { style: { color: monthlyNeeded > avgSav ? 'var(--red)' : 'var(--acc)', fontWeight: 600 } }, '💰 ', fmt(monthlyNeeded), '/bln') : null,
-                !monthlyNeeded && estMonths ? h('span', null, '🔮 ~', estMonths, ' bln') : null)))
+        function barisGoal(g) {
+          var x = infoGoal(g);
+          var telat = !x.isDone && x.monthlyNeeded && x.monthlyNeeded > avgSav;
+          var ket = g.status === 'paused' ? 'Ditunda'
+            : x.isDone ? 'Tercapai'
+            : x.monthlyNeeded ? 'Perlu ' + fmtPendek(x.monthlyNeeded) + '/bln sampai ' + x.deadlineStr
+            : x.estMonths ? 'Sekitar ' + x.estMonths + ' bulan lagi dengan tabunganmu sekarang'
+            : g.wallet_id ? 'Mengikuti saldo ' + wn(W, g.wallet_id) : 'Diisi manual';
+          return h('button', { key: g.id, className: 'wf-rbar wf-rbar-tombol', style: g.status === 'paused' ? { opacity: .6 } : null, onClick: function () { sDet(g) } },
+            h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true', style: { background: warnaRgba(g.color, .16) } }, ikonEmoji(g.icon || '🎯')),
+            h('div', { className: 'wf-rbar-isi' },
+              h('div', { className: 'wf-rbar-atas' }, h('b', null, g.name), h('b', null, x.pct + '%')),
+              h('div', { className: 'wf-rbar-bawah' },
+                h('small', null, fmtPendek(x.saved) + ' dari ' + fmtPendek(x.target)),
+                g.priority === 'high' && !x.isDone ? h('small', { style: { color: 'var(--red)', fontWeight: 600 } }, 'Prioritas tinggi') : null),
+              h('div', { className: 'wf-bar tipis' }, h('div', { style: { width: x.pct + '%', background: x.isDone ? 'var(--pos)' : (g.color || 'var(--acc)') } })),
+              h('small', { style: { fontSize: '.8rem', marginTop: 5, color: telat ? 'var(--red)' : 'var(--t3)' } }, ket)),
+            h(Ic, { n: 'chevr' }));
         }
 
-        // DETAIL VIEW
-        if (det) {
-          var g = G.find(function (x) { return x.id === det.id }) || det;
-          var saved = getSaved(g); var target = Number(g.target_amount);
-          var pct = target > 0 ? Math.min(Math.round((saved / target) * 100), 100) : 0;
-          var remaining = Math.max(0, target - saved);
-          var monthsLeft2 = null;
-          if (g.deadline) { var dl2 = new Date(g.deadline); monthsLeft2 = Math.max(0, (dl2.getFullYear() - now.getFullYear()) * 12 + (dl2.getMonth() - now.getMonth())) }
-          var monthlyNeeded2 = monthsLeft2 && monthsLeft2 > 0 ? Math.ceil(remaining / monthsLeft2) : null;
-          var estMo2 = avgSav > 0 ? Math.ceil(remaining / avgSav) : null;
-
-          return h('div', null,
-            h('div', { className: 'pg-hd' }, h('div', null, h('button', { className: 'btn bs', style: { marginBottom: 4 }, onClick: function () { sDet(null) } }, '← Kembali'), h('h2', null, g.icon, ' ', g.name))),
-            // Big progress
-            h('div', { className: 'cd', style: { padding: '20px', textAlign: 'center', marginBottom: 12 } },
-              h('div', { style: { fontSize: '2.2rem', fontWeight: 800, color: g.color || 'var(--acc)', marginBottom: 4 } }, pct, '%'),
-              h('div', { style: { height: 12, background: 'var(--bgi)', borderRadius: 6, overflow: 'hidden', marginBottom: 10 } },
-                h('div', { style: { height: '100%', width: pct + '%', background: g.color || 'var(--acc)', borderRadius: 6, transition: 'width .8s' } })),
-              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 } },
-                h('div', null, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Terkumpul'), h('div', { style: { fontWeight: 700, color: 'var(--acc)' } }, fmt(saved))),
-                h('div', null, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Target'), h('div', { style: { fontWeight: 700 } }, fmt(target))),
-                h('div', null, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Sisa'), h('div', { style: { fontWeight: 700, color: 'var(--red)' } }, fmt(remaining))))),
-            // Stats
-            h('div', { className: 'cd', style: { padding: '16px 18px', marginBottom: 12 } },
-              h('div', { style: { fontWeight: 700, marginBottom: 10 } }, 'Analisis'),
-              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-                g.deadline ? h('div', { style: { padding: '10px', background: 'var(--bgi)', borderRadius: 8 } }, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Deadline'), h('div', { style: { fontWeight: 600, fontSize: '.85rem' } }, new Date(g.deadline).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))) : null,
-                monthsLeft2 !== null ? h('div', { style: { padding: '10px', background: 'var(--bgi)', borderRadius: 8 } }, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Sisa waktu'), h('div', { style: { fontWeight: 600, fontSize: '.85rem' } }, monthsLeft2, ' bulan')) : null,
-                monthlyNeeded2 ? h('div', { style: { padding: '10px', background: 'var(--bgi)', borderRadius: 8 } }, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Butuh/bulan'), h('div', { style: { fontWeight: 600, fontSize: '.85rem', color: monthlyNeeded2 > avgSav ? 'var(--red)' : 'var(--acc)' } }, fmt(monthlyNeeded2))) : null,
-                avgSav > 0 ? h('div', { style: { padding: '10px', background: 'var(--bgi)', borderRadius: 8 } }, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Tabungan rata-rata'), h('div', { style: { fontWeight: 600, fontSize: '.85rem' } }, fmt(Math.round(avgSav)), '/bln')) : null,
-                estMo2 ? h('div', { style: { padding: '10px', background: 'var(--bgi)', borderRadius: 8 } }, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Estimasi tercapai'), h('div', { style: { fontWeight: 600, fontSize: '.85rem' } }, estMo2, ' bln (', Math.round(estMo2 / 12 * 10) / 10, ' thn)')) : null,
-                g.wallet_id ? h('div', { style: { padding: '10px', background: 'var(--bgi)', borderRadius: 8 } }, h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } }, 'Dompet terkait'), h('div', { style: { fontWeight: 600, fontSize: '.85rem' } }, '🔗 ', wn(W, g.wallet_id))) : null),
-              g.notes ? h('div', { style: { marginTop: 10, padding: '10px 12px', background: 'var(--bgi)', borderRadius: 8, fontSize: '.8rem', color: 'var(--t2)' } }, '📝 ', g.notes) : null),
-            // Milestones
-            h('div', { className: 'cd', style: { padding: '16px 18px', marginBottom: 12 } },
-              h('div', { style: { fontWeight: 700, marginBottom: 10 } }, '🏆 Milestone'),
-              [25, 50, 75, 100].map(function (m) {
-                var reached = pct >= m; var amount = Math.round(target * m / 100);
-                return h('div', { key: m, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderBottom: '1px solid var(--brd)' } },
-                  h('div', { style: { width: 24, height: 24, borderRadius: 12, background: reached ? 'var(--acc)' : 'var(--bgi)', color: reached ? '#fff' : 'var(--t3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, flexShrink: 0 } }, reached ? '✓' : m),
-                  h('span', { style: { flex: 1, fontSize: '.82rem', fontWeight: reached ? 600 : 400, color: reached ? 'var(--acc)' : 'var(--t3)', textDecoration: reached ? 'line-through' : 'none' } }, m + '% ', fmt(amount)),
-                  reached ? h('span', { style: { fontSize: '.7rem', color: 'var(--acc)' } }, 'Tercapai!') : null)
-              })),
-            // Actions
-            h('div', { style: { display: 'flex', gap: 8 } },
-              h('button', { className: 'btn bp', style: { flex: 1, justifyContent: 'center' }, onClick: function () { oE(g) } }, '✏️ Edit'),
-              pct >= 100 && g.status !== 'completed' ? h('button', { className: 'btn bp', style: { flex: 1, justifyContent: 'center', background: 'var(--acc)' }, onClick: function () { markDone(g) } }, '🎉 Tandai Selesai') : null,
-              h('button', { className: 'btn bs', style: { justifyContent: 'center', color: 'var(--red)' }, onClick: function () { del(g) } }, h(Ic, { n: 'trash' }))),
-            // Modal also needed here so Edit works from detail view
-            h(Mod, { open: !!mo, onClose: function () { sMo(null) }, title: mo && mo.m === 'add' ? 'Tambah Goal' : 'Edit Goal', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
-              h('div', { className: 'fg' }, h('label', null, 'Ikon'), h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-                ICONS.map(function (ic) { return h('button', { key: ic, onClick: function () { uf('icon', ic) }, style: { width: 36, height: 36, borderRadius: 8, border: '2px solid ' + (f.icon === ic ? 'var(--acc)' : 'var(--brd)'), background: f.icon === ic ? 'var(--accbg)' : 'var(--bgc)', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, ic) }))),
-              h('div', { className: 'fg' }, h('label', null, 'Nama Goal'), h('input', { className: 'fi', placeholder: 'cth: DP Rumah, Dana Darurat...', value: f.name, onChange: function (e) { uf('name', e.target.value) } })),
-              h('div', { className: 'fg' }, h('label', null, 'Target (Rp)'), h(NumInput, { value: f.target_amount, onChange: function (v) { uf('target_amount', v) } })),
-              !f.wallet_id ? h('div', { className: 'fg' }, h('label', null, 'Sudah Terkumpul (Rp)'), h(NumInput, { value: f.saved_amount, onChange: function (v) { uf('saved_amount', v) } })) : null,
-              h('div', { className: 'fg' }, h('label', null, 'Deadline (opsional)'), h('input', { className: 'fi', type: 'date', value: f.deadline, onChange: function (e) { uf('deadline', e.target.value) } })),
-              h('div', { className: 'fg' }, h('label', null, 'Link ke Dompet (opsional)'),
-                h('select', { className: 'fi', value: f.wallet_id, onChange: function (e) { uf('wallet_id', e.target.value) } },
-                  h('option', { value: '' }, 'Isi sendiri'),
-                  W.map(function (w) { return h('option', { key: w.id, value: w.id }, '🔗 ' + w.name + ' (' + fmt(Number(w.balance) || 0) + ')') })),
-                f.wallet_id ? h('div', { style: { marginTop: 4, fontSize: '.72rem', color: 'var(--blu)', background: 'var(--blubg)', padding: '6px 10px', borderRadius: 6 } }, '💡 Progress otomatis = saldo dompet ini') : null),
-              h('div', { className: 'fg' }, h('label', null, 'Prioritas'),
-                h('div', { style: { display: 'flex', gap: 6 } },
-                  [{ v: 'high', lb: '🔴 High' }, { v: 'medium', lb: '🟡 Medium' }, { v: 'low', lb: '🟢 Low' }].map(function (pr) {
-                    return h('button', { key: pr.v, className: 'btn ' + (f.priority === pr.v ? 'bp' : 'bs'), style: { flex: 1, fontSize: '.78rem', padding: '6px' }, onClick: function () { uf('priority', pr.v) } }, pr.lb)
-                  }))),
-              h('div', { className: 'fg' }, h('label', null, 'Warna'), h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-                COLORS.map(function (c) { return h('button', { key: c, onClick: function () { uf('color', c) }, style: { width: 28, height: 28, borderRadius: 14, background: c, border: '3px solid ' + (f.color === c ? 'var(--t1)' : 'transparent'), cursor: 'pointer' } }) }))),
-              h('div', { className: 'fg' }, h('label', null, 'Catatan'), h('textarea', { className: 'fi', rows: 2, placeholder: 'Catatan tambahan...', value: f.notes, onChange: function (e) { uf('notes', e.target.value) }, style: { resize: 'vertical' } })),
-              mo && mo.m === 'edit' ? h('div', { className: 'fg' }, h('label', null, 'Status'),
-                h('select', { className: 'fi', value: f.status, onChange: function (e) { uf('status', e.target.value) } },
-                  h('option', { value: 'active' }, 'Aktif'),
-                  h('option', { value: 'completed' }, '✅ Tercapai'),
-                  h('option', { value: 'paused' }, '⏸ Ditunda'))) : null),
-            cfE)
-        }
-
-        // LIST VIEW
-        return h('div', null,
-          h('div', { className: 'pg-hd' }, h('div', null, h('h2', null, 'Goals'), h('p', null, 'Tujuan keuanganmu')), h('button', { className: 'btn bp', onClick: oA }, h(Ic, { n: 'plus' }), ' Tambah')),
-          // Surplus card
-          h('div', { className: 'cd', style: { marginBottom: 12, padding: '14px 16px', borderLeft: '3px solid ' + (surplus >= 0 ? 'var(--pos)' : 'var(--red)') } },
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-              h('div', null,
-                h('div', { style: { fontSize: '.72rem', color: 'var(--t3)', marginBottom: 2 } }, 'Surplus Bulan Ini'),
-                h('div', { style: { fontWeight: 700, fontSize: '1.05rem', color: surplus >= 0 ? 'var(--pos)' : 'var(--red)' } }, surplus >= 0 ? '+ ' : '', (surplus < 0 ? '- ' : ''), fmt(Math.abs(surplus)))),
-              surplus > 0 && eligibleGoals.length > 0 ? h('button', { className: 'btn bp', style: { fontSize: '.78rem' }, onClick: oAlloc }, 'Alokasikan') : null)),
-          // Summary
-          active.length > 0 ? h('div', { className: 'cd', style: { marginBottom: 12, padding: '16px 18px' } },
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 } },
-              h('span', { style: { fontWeight: 700 } }, 'Progress Keseluruhan'),
-              h('span', { style: { fontWeight: 700, color: 'var(--acc)' } }, overallPct, '%')),
-            h('div', { style: { height: 8, background: 'var(--bgi)', borderRadius: 4, overflow: 'hidden', marginBottom: 8 } },
-              h('div', { style: { height: '100%', width: overallPct + '%', background: 'var(--acc)', borderRadius: 4 } })),
-            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, fontSize: '.78rem' } },
-              h('div', { style: { textAlign: 'center' } }, h('div', { style: { color: 'var(--t3)', fontSize: '.68rem' } }, 'Target'), h('div', { style: { fontWeight: 700 } }, fmt(totalTarget))),
-              h('div', { style: { textAlign: 'center' } }, h('div', { style: { color: 'var(--t3)', fontSize: '.68rem' } }, 'Terkumpul'), h('div', { style: { fontWeight: 700, color: 'var(--acc)' } }, fmt(totalSaved))),
-              h('div', { style: { textAlign: 'center' } }, h('div', { style: { color: 'var(--t3)', fontSize: '.68rem' } }, 'Tabungan/bln'), h('div', { style: { fontWeight: 700 } }, fmt(Math.round(avgSav)))))) : null,
-          // Active goals
-          active.length === 0 && completed.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '🎯'), h('h3', null, 'Belum ada goal'), h('p', null, 'Mulai tetapkan tujuan keuanganmu'))) : null,
-          active.map(function (g) { return GoalCard(g) }),
-          // Completed
-          completed.length > 0 ? h('div', null,
-            h('div', { style: { fontSize: '.82rem', fontWeight: 600, color: 'var(--t3)', marginBottom: 8, marginTop: 8 } }, '✅ Tercapai (', completed.length, ')'),
-            completed.map(function (g) { return GoalCard(g) })) : null,
-          // Modal
-          h(Mod, { open: !!mo, onClose: function () { sMo(null) }, title: mo && mo.m === 'add' ? 'Tambah Goal' : 'Edit Goal', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
-            // Icon picker
+        function modalGoal() {
+          return h(Mod, { open: !!mo, onClose: function () { sMo(null) }, title: mo && mo.m === 'add' ? 'Tambah goal' : 'Ubah goal', footer: h(F, null,
+              mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var g0 = mo.d; sMo(null); del(g0) } }, 'Hapus') : null,
+              h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'),
+              h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Ikon'), h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-              ICONS.map(function (ic) { return h('button', { key: ic, onClick: function () { uf('icon', ic) }, style: { width: 36, height: 36, borderRadius: 8, border: '2px solid ' + (f.icon === ic ? 'var(--acc)' : 'var(--brd)'), background: f.icon === ic ? 'var(--accbg)' : 'var(--bgc)', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, ic) }))),
-            h('div', { className: 'fg' }, h('label', null, 'Nama Goal'), h('input', { className: 'fi', placeholder: 'cth: DP Rumah, Dana Darurat...', value: f.name, onChange: function (e) { uf('name', e.target.value) } })),
-            h('div', { className: 'fg' }, h('label', null, 'Target (Rp)'), h(NumInput, { value: f.target_amount, onChange: function (v) { uf('target_amount', v) } })),
-            !f.wallet_id ? h('div', { className: 'fg' }, h('label', null, 'Sudah Terkumpul (Rp)'), h(NumInput, { value: f.saved_amount, onChange: function (v) { uf('saved_amount', v) } })) : null,
-            h('div', { className: 'fg' }, h('label', null, 'Deadline (opsional)'), h('input', { className: 'fi', type: 'date', value: f.deadline, onChange: function (e) { uf('deadline', e.target.value) } })),
-            h('div', { className: 'fg' }, h('label', null, 'Link ke Dompet (opsional)'),
+              ICONS.map(function (ic) { var on = ikonEmoji(f.icon) === ic; return h('button', { key: ic, 'aria-pressed': on, onClick: function () { uf('icon', ic) }, style: { width: 40, height: 40, borderRadius: 12, border: '2px solid ' + (on ? 'var(--acc)' : 'transparent'), background: on ? 'var(--accbg)' : 'var(--bgi)', fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, ic) }))),
+            h('div', { className: 'fg' }, h('label', null, 'Nama goal'), h('input', { className: 'fi', placeholder: 'Misalnya DP rumah, dana darurat', value: f.name, onChange: function (e) { uf('name', e.target.value) } })),
+            h('div', { className: 'fg' }, h('label', null, 'Target'), h(NumInput, { value: f.target_amount, onChange: function (v) { uf('target_amount', v) } })),
+            !f.wallet_id ? h('div', { className: 'fg' }, h('label', null, 'Sudah terkumpul'), h(NumInput, { value: f.saved_amount, onChange: function (v) { uf('saved_amount', v) } })) : null,
+            h('div', { className: 'fg' }, h('label', null, 'Target tanggal (opsional)'), h('input', { className: 'fi', type: 'date', value: f.deadline, onChange: function (e) { uf('deadline', e.target.value) } })),
+            h('div', { className: 'fg' }, h('label', null, 'Hubungkan ke dompet (opsional)'),
               h('select', { className: 'fi', value: f.wallet_id, onChange: function (e) { uf('wallet_id', e.target.value) } },
-                h('option', { value: '' }, 'Isi sendiri'),
-                W.map(function (w) { return h('option', { key: w.id, value: w.id }, '🔗 ' + w.name + ' (' + fmt(Number(w.balance) || 0) + ')') })),
-              f.wallet_id ? h('div', { style: { marginTop: 4, fontSize: '.72rem', color: 'var(--blu)', background: 'var(--blubg)', padding: '6px 10px', borderRadius: 6 } }, '💡 Progress otomatis = saldo dompet ini') : null),
+                h('option', { value: '' }, 'Tidak, isi sendiri'),
+                W.map(function (w) { return h('option', { key: w.id, value: w.id }, w.name + ' (' + fmt(Number(w.balance) || 0) + ')') })),
+              f.wallet_id ? h('div', { style: { marginTop: 6, fontSize: '.82rem', color: 'var(--t3)' } }, 'Progres goal otomatis mengikuti saldo dompet ini.') : null),
             h('div', { className: 'fg' }, h('label', null, 'Prioritas'),
-              h('div', { style: { display: 'flex', gap: 6 } },
-                [{ v: 'high', lb: '🔴 High' }, { v: 'medium', lb: '🟡 Medium' }, { v: 'low', lb: '🟢 Low' }].map(function (pr) {
-                  return h('button', { key: pr.v, className: 'btn ' + (f.priority === pr.v ? 'bp' : 'bs'), style: { flex: 1, fontSize: '.78rem', padding: '6px' }, onClick: function () { uf('priority', pr.v) } }, pr.lb)
-                }))),
-            // Color picker
-            h('div', { className: 'fg' }, h('label', null, 'Warna'), h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-              COLORS.map(function (c) { return h('button', { key: c, onClick: function () { uf('color', c) }, style: { width: 28, height: 28, borderRadius: 14, background: c, border: '3px solid ' + (f.color === c ? 'var(--t1)' : 'transparent'), cursor: 'pointer' } }) }))),
-            h('div', { className: 'fg' }, h('label', null, 'Catatan'), h('textarea', { className: 'fi', rows: 2, placeholder: 'Catatan tambahan...', value: f.notes, onChange: function (e) { uf('notes', e.target.value) }, style: { resize: 'vertical' } })),
+              h('div', { className: 'tabs' },
+                ['high', 'medium', 'low'].map(function (v) { return h('button', { key: v, className: 'tab' + (f.priority === v ? ' act' : ''), onClick: function () { uf('priority', v) } }, PRI[v]) }))),
+            h('div', { className: 'fg' }, h('label', null, 'Warna'), h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+              COLORS.map(function (c) { return h('button', { key: c, 'aria-label': 'Warna ' + c, 'aria-pressed': f.color === c, onClick: function () { uf('color', c) }, style: { width: 32, height: 32, borderRadius: 16, background: c, border: '3px solid ' + (f.color === c ? 'var(--t1)' : 'transparent'), cursor: 'pointer' } }) }))),
+            h('div', { className: 'fg' }, h('label', null, 'Catatan'), h('textarea', { className: 'fi', rows: 2, placeholder: 'Opsional', value: f.notes, onChange: function (e) { uf('notes', e.target.value) }, style: { resize: 'vertical' } })),
             mo && mo.m === 'edit' ? h('div', { className: 'fg' }, h('label', null, 'Status'),
               h('select', { className: 'fi', value: f.status, onChange: function (e) { uf('status', e.target.value) } },
-                h('option', { value: 'active' }, 'Aktif'),
-                h('option', { value: 'completed' }, '✅ Tercapai'),
-                h('option', { value: 'paused' }, '⏸ Ditunda'))) : null),
-          h(Mod, { open: allocMo, onClose: function () { sAllocMo(false) }, title: 'Alokasi Surplus ke Goals', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sAllocMo(false) } }, 'Batal'), h('button', { className: 'btn bp', onClick: saveAlloc, disabled: totalAllocated <= 0 }, 'Simpan')) },
-            h('div', { style: { marginBottom: 12, padding: '10px 12px', background: totalAllocated > surplus ? 'var(--redbg)' : 'var(--accbg)', borderRadius: 8, border: '1px solid ' + (totalAllocated > surplus ? 'var(--red)' : 'var(--acc)') } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '.82rem', marginBottom: 4 } }, h('span', { style: { color: 'var(--t2)' } }, 'Surplus tersedia:'), h('span', { style: { fontWeight: 700, color: 'var(--acc)' } }, fmt(surplus))),
+                h('option', { value: 'active' }, 'Berjalan'),
+                h('option', { value: 'completed' }, 'Tercapai'),
+                h('option', { value: 'paused' }, 'Ditunda'))) : null);
+        }
+
+        // RINCIAN
+        if (det) {
+          var g = G.find(function (y) { return y.id === det.id }) || det;
+          var x = infoGoal(g);
+          var analisis = [
+            g.deadline ? ['Target tanggal', new Date(g.deadline).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })] : null,
+            x.monthsLeft !== null ? ['Sisa waktu', x.monthsLeft + ' bulan'] : null,
+            x.monthlyNeeded ? ['Perlu ditabung', fmt(x.monthlyNeeded) + '/bln', x.monthlyNeeded > avgSav ? 'var(--red)' : null] : null,
+            avgSav > 0 ? ['Rata-rata tabunganmu', fmt(Math.round(avgSav)) + '/bln'] : null,
+            !x.isDone && x.estMonths ? ['Perkiraan tercapai', x.estMonths + ' bulan lagi'] : null,
+            g.wallet_id ? ['Mengikuti saldo', wn(W, g.wallet_id)] : null,
+            ['Prioritas', PRI[g.priority] || 'Sedang']
+          ].filter(Boolean);
+          var capai = [25, 50, 75, 100].filter(function (m) { return x.pct >= m }).length;
+          return h('div', null,
+            h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap' } },
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 } },
+                h('button', { className: 'bi', 'aria-label': 'Kembali ke daftar goal', title: 'Kembali', onClick: function () { sDet(null) }, style: bulat() }, h(Ic, { n: 'chevl' })),
+                h('h2', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, g.name)),
+              h('button', { className: 'bi', 'aria-label': 'Ubah goal', title: 'Ubah', onClick: function () { oE(g) }, style: bulat() }, h(Ic, { n: 'edit' }))),
+            h('div', { className: 'wf-kartu', style: { cursor: 'default', marginBottom: 18, gap: 18, background: gradienDompet(g.color), boxShadow: '0 12px 26px ' + warnaRgba(g.color, .24) } },
+              h('div', { className: 'wf-kartu-atas', style: { alignItems: 'center' } },
+                h('span', null, h('span', { style: { fontSize: 20 } }, ikonEmoji(g.icon || '🎯')), x.isDone ? 'Tercapai' : 'Terkumpul'),
+                h('span', { className: 'wf-chip gelap' }, x.pct + '%')),
+              h('div', null,
+                h('div', { className: 'wf-angka' }, angkaRp(x.saved)),
+                h('div', { className: 'wf-label', style: { marginTop: 6, marginBottom: 0 } }, 'dari target ' + fmt(x.target) + (x.remaining > 0 ? ', kurang ' + fmtPendek(x.remaining) : ''))),
+              h('div', { style: { height: 8, borderRadius: 999, background: 'rgba(255,255,255,.28)', overflow: 'hidden' } },
+                h('div', { style: { width: x.pct + '%', height: '100%', borderRadius: 999, background: '#fff', transition: 'width .6s' } }))),
+            x.pct >= 100 && g.status !== 'completed' ? h('button', { className: 'wf-cta', style: { background: 'var(--pos)' }, onClick: function () { markDone(g) } }, 'Tandai sebagai tercapai') : null,
+            h('section', { style: { marginBottom: 22 } },
+              h('div', { className: 'wf-judul' }, h('h3', null, 'Analisis')),
+              h('div', { className: 'cd', style: { padding: '2px 18px' } },
+                analisis.map(function (r) { return h('div', { key: r[0], className: 'wf-info-baris' }, h('span', null, r[0]), h('b', { style: r[2] ? { color: r[2] } : null }, r[1])) }),
+                g.notes ? h('div', { className: 'wf-info-baris', style: { display: 'block', color: 'var(--t2)' } }, g.notes) : null)),
+            h('section', { style: { marginBottom: 22 } },
+              h('div', { className: 'wf-judul' }, h('h3', null, 'Milestone'), h('span', { className: 'wf-judul-info' }, capai + ' dari 4')),
+              h('div', { className: 'cd', style: { padding: '4px 18px' } },
+                [25, 50, 75, 100].map(function (m) {
+                  var reached = x.pct >= m, amount = Math.round(x.target * m / 100);
+                  return h('div', { key: m, className: 'wf-rbar' },
+                    h('span', { className: 'wf-ikon kecil' + (reached ? ' masuk' : ''), 'aria-hidden': 'true', style: { borderRadius: '50%', fontSize: '.82rem', fontWeight: 800, color: reached ? null : 'var(--t3)' } }, reached ? '✓' : m + '%'),
+                    h('div', { className: 'wf-isi' }, h('b', null, m + '% dari target'), h('small', null, fmt(amount))),
+                    h('b', { style: { flexShrink: 0, fontSize: '.9rem', color: reached ? 'var(--pos)' : 'var(--t3)', fontWeight: reached ? 700 : 500 } }, reached ? 'Tercapai' : 'Kurang ' + fmtPendek(Math.max(0, amount - x.saved))));
+                }))),
+            modalGoal(),
+            cfE);
+        }
+
+        // DAFTAR
+        var berjalan = active.concat(ditunda);
+        return h('div', null,
+          h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap' } },
+            h('div', null, h('h2', null, 'Goals')),
+            h('button', { className: 'bi', 'aria-label': 'Tambah goal', title: 'Tambah goal', onClick: oA, style: bulat() }, h(Ic, { n: 'plus' }))),
+          active.length > 0 ? h('div', { className: 'wf-kartu', style: { cursor: 'default', marginBottom: 18, gap: 18, minHeight: 0 } },
+            h('div', { className: 'wf-kartu-atas', style: { alignItems: 'center' } },
+              h('span', null, h(Ic, { n: 'target' }), active.length + ' goal berjalan'),
+              h('span', { className: 'wf-chip' }, overallPct + '%')),
+            h('div', null,
+              h('div', { className: 'wf-angka' }, angkaRp(totalSaved)),
+              h('div', { className: 'wf-label', style: { marginTop: 6, marginBottom: 0 } }, 'terkumpul dari target ' + fmt(totalTarget))),
+            h('div', null,
+              h('div', { style: { height: 8, borderRadius: 999, background: 'rgba(255,255,255,.28)', overflow: 'hidden', marginBottom: 8 } },
+                h('div', { style: { width: overallPct + '%', height: '100%', borderRadius: 999, background: '#fff' } })),
+              h('div', { className: 'wf-label', style: { marginBottom: 0 } }, 'Rata-rata tabunganmu ' + fmtPendek(avgSav) + ' per bulan'))) : null,
+          h('div', { className: 'cd', style: { marginBottom: 22, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12 } },
+            h('div', { style: { flex: 1, minWidth: 0 } },
+              h('div', { style: { fontSize: '.85rem', color: 'var(--t3)' } }, 'Surplus bulan ini'),
+              h('div', { style: { fontWeight: 700, fontSize: '1.15rem', color: surplus >= 0 ? 'var(--pos)' : 'var(--red)', whiteSpace: 'nowrap' } }, surplus > 0 ? '+' : '', fmt(surplus))),
+            surplus > 0 && eligibleGoals.length > 0 ? h('button', { className: 'btn bp', style: { flexShrink: 0 }, onClick: oAlloc }, 'Alokasikan') : null),
+          G.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '🎯'), h('h3', null, 'Belum ada goal'), h('p', null, 'Tetapkan tujuan keuanganmu, misalnya dana darurat atau DP rumah'), h('button', { className: 'btn bp', style: { marginTop: 12 }, onClick: oA }, 'Tambah goal'))) : null,
+          berjalan.length > 0 ? h('section', { style: { marginBottom: 18 } },
+            h('div', { className: 'wf-judul' }, h('h3', null, 'Sedang berjalan'), h('span', { className: 'wf-judul-info' }, berjalan.length + ' goal')),
+            h('div', { className: 'cd', style: { padding: '4px 12px 4px 16px' } }, berjalan.map(barisGoal))) : null,
+          completed.length > 0 ? h('section', null,
+            h('button', { className: 'wf-lipat', 'aria-expanded': tercapaiBuka, onClick: function () { sTercapaiBuka(!tercapaiBuka) } },
+              h('span', null, 'Tercapai'), h('span', { className: 'wf-judul-info' }, completed.length + ' goal'), h(Ic, { n: tercapaiBuka ? 'chevd' : 'chevr' })),
+            tercapaiBuka ? h('div', { className: 'cd', style: { padding: '4px 12px 4px 16px' } }, completed.map(barisGoal)) : null) : null,
+          modalGoal(),
+          h(Mod, { open: allocMo, onClose: function () { sAllocMo(false) }, title: 'Alokasikan surplus', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sAllocMo(false) } }, 'Batal'), h('button', { className: 'btn bp', onClick: saveAlloc, disabled: totalAllocated <= 0 }, 'Simpan')) },
+            h('div', { style: { marginBottom: 14, padding: '12px 14px', background: totalAllocated > surplus ? 'var(--redbg)' : 'var(--bgi)', borderRadius: 14 } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '.82rem', marginBottom: 4 } }, h('span', { style: { color: 'var(--t2)' } }, 'Surplus tersedia:'), h('span', { style: { fontWeight: 700, color: 'var(--pos)' } }, fmt(surplus))),
               h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '.82rem' } }, h('span', { style: { color: 'var(--t2)' } }, 'Total dialokasikan:'), h('span', { style: { fontWeight: 700, color: totalAllocated > surplus ? 'var(--red)' : 'var(--t1)' } }, fmt(totalAllocated))),
               totalAllocated > 0 ? h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '.82rem', marginTop: 4 } }, h('span', { style: { color: 'var(--t3)' } }, 'Sisa:'), h('span', { style: { fontWeight: 600, color: surplus - totalAllocated >= 0 ? 'var(--pos)' : 'var(--red)' } }, fmt(surplus - totalAllocated))) : null),
             eligibleGoals.length === 0 ? h('div', { className: 'empty' }, h('div', { className: 'ei' }, '🎯'), h('h3', null, 'Tidak ada goal yang bisa dialokasikan'), h('p', null, 'Goals yang terhubung ke dompet tidak perlu alokasi manual')) :
@@ -5818,7 +5827,7 @@
             activeGoals.length===0?kosong('Belum ada goals aktif'):
               activeGoals.map(function(g){
                 var pct=Number(g.target_amount)>0?Math.min(Math.round((Number(g.saved_amount)/Number(g.target_amount))*100),100):0;
-                return barisBar({key:g.id,ikon:g.icon||'🎯',judul:g.name,nilai:pct+'%',sub:fmtPendek(Number(g.saved_amount)||0)+' dari '+fmtPendek(Number(g.target_amount)||0),pct:pct,warnaBar:g.color||'var(--acc)'});
+                return barisBar({key:g.id,ikon:ikonEmoji(g.icon||'🎯'),judul:g.name,nilai:pct+'%',sub:fmtPendek(Number(g.saved_amount)||0)+' dari '+fmtPendek(Number(g.target_amount)||0),pct:pct,warnaBar:g.color||'var(--acc)'});
               }));
         };
 
