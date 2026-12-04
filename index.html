@@ -2694,6 +2694,771 @@
       object-fit: contain
     }
 
+    /* Transaksi: kartu geser berefek skala, pencarian, baris yang bisa diketuk */
+    .wf-gs {
+      transition: transform .38s cubic-bezier(.22, 1, .36, 1), opacity .38s, filter .38s
+    }
+
+    .wf-gs.nonaktif {
+      transform: scale(.93);
+      opacity: .72
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wf-gs {
+        transition: none
+      }
+    }
+
+    .wf-cari {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 46px;
+      padding: 0 4px 0 16px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: var(--bgc);
+      border: 1px solid var(--brd)
+    }
+
+    .wf-cari>svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--t3)
+    }
+
+    .wf-cari input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--t1);
+      font: inherit;
+      font-size: 16px;
+      -webkit-appearance: none;
+      appearance: none
+    }
+
+    .wf-cari input::-webkit-search-cancel-button {
+      display: none
+    }
+
+    .wf-cari .bi {
+      width: 38px;
+      height: 38px;
+      background: var(--bgi);
+      color: var(--t1)
+    }
+
+    .wf-baris-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      border-radius: 0;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      cursor: pointer
+    }
+
+    .wf-baris-btn+.wf-baris-btn {
+      border-top: 1px solid var(--brd)
+    }
+
+    .wf-baris-btn:active {
+      background: var(--bgi)
+    }
+
+    .wf-ikon.transfer {
+      background: var(--blubg);
+      color: var(--blu);
+      font-weight: 700
+    }
+
+    .wf-cicil {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--blubg);
+      color: var(--blu);
+      font-size: .72rem;
+      font-weight: 700;
+      vertical-align: 2px
+    }
+
+    @media(min-width:769px) {
+      .wf-pilih {
+        margin: 0 0 6px;
+        padding: 2px 0 8px
+      }
+    }
+
+    /* Kepala halaman Transaksi: judul, bulan, pengalih tampilan dalam satu baris */
+    .wf-txhd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px
+    }
+
+    .wf-txhd h2 {
+      min-width: 0;
+      font-size: clamp(1.3rem, 5.4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .wf-txhd-kanan {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .wf-bulan.kecil {
+      height: 42px;
+      font-size: .88rem
+    }
+
+    .wf-bulan.kecil button {
+      width: 30px;
+      height: 38px
+    }
+
+    .wf-alih {
+      display: flex;
+      gap: 2px;
+      height: 42px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bgc);
+      box-shadow: var(--csh)
+    }
+
+    .wf-alih button {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: var(--t3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .15s, color .15s
+    }
+
+    .wf-alih button svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .wf-alih button[aria-pressed="true"] {
+      background: var(--gelap);
+      color: #fff
+    }
+
+    .wf-txhd .wf-tx-tambah {
+      display: none;
+      width: 42px;
+      height: 42px;
+      background: var(--bgc);
+      color: var(--t1);
+      box-shadow: var(--csh)
+    }
+
+    @media(min-width:769px) {
+      .wf-txhd {
+        margin-bottom: 18px
+      }
+
+      .wf-txhd .wf-tx-tambah {
+        display: flex
+      }
+    }
+
+    @media(max-width:350px) {
+      .wf-txhd-kanan {
+        gap: 6px
+      }
+
+      .wf-bulan.kecil button {
+        width: 26px
+      }
+    }
+
+    /* Nama di kartu besar (dompet, arus kas): sama dengan halaman Dompet */
+    .wf-kartu-atas>span.wf-kartu-judul {
+      display: block;
+      margin-top: -3px;
+      padding-bottom: 2px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .wf-hd-tambah.bi {
+      width: 42px;
+      height: 42px;
+      background: var(--bgc);
+      color: var(--t1);
+      box-shadow: var(--csh)
+    }
+
+    /* ── Anggaran ── */
+    .wf-ang-daftar {
+      padding: 0;
+      overflow: hidden
+    }
+
+    .wf-ang {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer
+    }
+
+    .wf-ang:active {
+      background: var(--bgi)
+    }
+
+    .wf-ang+.wf-ang,
+    .wf-ang+.wf-ang-subs,
+    .wf-ang-subs+.wf-ang {
+      border-top: 1px solid var(--brd)
+    }
+
+    .wf-ang.sub {
+      padding-left: 26px
+    }
+
+    .wf-ang-subs {
+      background: var(--bgi)
+    }
+
+    .wf-ang-subs .wf-ang.sub .wf-ikon {
+      background: var(--bgc)
+    }
+
+    .wf-ang-isi {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .wf-ang-atas {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .wf-ang-atas b {
+      min-width: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .wf-ang-atas>span {
+      flex: none;
+      font-size: .95rem;
+      font-weight: 700
+    }
+
+    .wf-ang-label {
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--blubg);
+      color: var(--blu);
+      font-size: .72rem;
+      font-weight: 700;
+      vertical-align: 2px
+    }
+
+    .wf-ang-angka {
+      font-size: .85rem;
+      color: var(--t3)
+    }
+
+    .wf-ang-angka span {
+      color: var(--t1);
+      font-weight: 600
+    }
+
+    .wf-ang .wf-bar {
+      margin: 4px 0 2px
+    }
+
+    .wf-ang-bawah {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .82rem;
+      color: var(--t2);
+      white-space: nowrap
+    }
+
+    .wf-ang-chev {
+      flex: none;
+      align-self: center;
+      color: var(--t3);
+      transition: transform .2s
+    }
+
+    .wf-ang-chev svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .wf-ang-chev.buka {
+      transform: rotate(180deg)
+    }
+
+    .wf-ang-subtambah {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 16px 14px 26px;
+      border: none;
+      border-top: 1px solid var(--brd);
+      background: none;
+      color: var(--acc);
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer
+    }
+
+    .wf-ang-subtambah svg,
+    .wf-ang-tambah svg,
+    .wf-chipp svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .wf-chipp svg {
+      color: var(--t3)
+    }
+
+    .wf-ang-tambah {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--accbg);
+      color: var(--acc);
+      font-size: .82rem;
+      font-weight: 600
+    }
+
+    .wf-ang-rinci {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 12px 0;
+      border-radius: 16px;
+      background: var(--bgi);
+      text-align: center
+    }
+
+    .wf-ang-rinci>div+div {
+      border-left: 1px solid var(--brd)
+    }
+
+    .wf-ang-rinci small {
+      display: block;
+      margin-bottom: 3px;
+      font-size: .8rem;
+      color: var(--t3)
+    }
+
+    .wf-ang-rinci b {
+      font-size: 1.02rem;
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .wf-ang-jatah {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bgi)
+    }
+
+    .wf-ang-jatah>div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .87rem;
+      color: var(--t2)
+    }
+
+    .wf-ang-jatah b {
+      font-size: 1.05rem;
+      font-weight: 700
+    }
+
+    .wf-ang-jatah p {
+      margin-top: 4px;
+      font-size: .8rem;
+      line-height: 1.45;
+      color: var(--t3)
+    }
+
+    .wf-ang-tx .wf-baris {
+      padding: 10px 2px
+    }
+
+    .wf-ang-tx .wf-baris+.wf-baris {
+      border-top: 1px solid var(--brd)
+    }
+
+    .wf-ang-pilihan {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--bgi)
+    }
+
+    .wf-ang-pilihan .wf-ikon {
+      background: var(--bgc)
+    }
+
+    .wf-ang-pilihan b {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600
+    }
+
+    .wf-ang-ulang {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 16px;
+      background: var(--bgi);
+      color: var(--t1);
+      font: inherit;
+      text-align: left;
+      cursor: pointer
+    }
+
+    .wf-ang-ulang b {
+      display: block;
+      font-size: .92rem;
+      font-weight: 600
+    }
+
+    .wf-ang-ulang small {
+      display: block;
+      margin-top: 2px;
+      font-size: .8rem;
+      color: var(--t3)
+    }
+
+    .wf-ang-sakelar {
+      flex: none;
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border-radius: 12px;
+      background: var(--brd);
+      transition: background .2s
+    }
+
+    .wf-ang-sakelar span {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+      transition: left .2s
+    }
+
+    .wf-ang-sakelar.on {
+      background: var(--acc)
+    }
+
+    .wf-ang-sakelar.on span {
+      left: 21px
+    }
+
+    /* Kartu geser yang lebih pendek (Transaksi) */
+    .wf-kartu.ringkas {
+      min-height: 0;
+      padding: 16px 18px 15px;
+      gap: 10px
+    }
+
+    .wf-kartu.ringkas .wf-angka {
+      font-size: clamp(1.55rem, 6.8vw, 1.85rem)
+    }
+
+    .wf-kartu.ringkas .wf-logo-plat {
+      height: 30px;
+      padding: 4px 9px;
+      border-radius: 9px
+    }
+
+    .wf-kartu.ringkas .wf-logo-plat img {
+      height: 20px
+    }
+
+    .wf-kartu-n {
+      flex: none;
+      font-size: .84rem;
+      font-weight: 600;
+      opacity: .9;
+      white-space: nowrap
+    }
+
+    .wf-kartu-kaki {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .84rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .92);
+      white-space: nowrap
+    }
+
+    .wf-pil {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .18)
+    }
+
+    /* Saringan menyatu dengan kolom cari */
+    .wf-token {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 60%;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 8px 0 10px;
+      border: none;
+      border-radius: 999px;
+      background: var(--bgi);
+      color: var(--t1);
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer
+    }
+
+    .wf-token span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .wf-token>* {
+      flex: none
+    }
+
+    .wf-token>span {
+      flex: 0 1 auto
+    }
+
+    .wf-token svg {
+      width: 13px;
+      height: 13px;
+      color: var(--t3)
+    }
+
+    .wf-cari input {
+      min-width: 48px
+    }
+
+    .wf-saring-btn {
+      position: relative;
+      flex: none;
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--t2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .15s, color .15s
+    }
+
+    .wf-saring-btn svg {
+      width: 19px;
+      height: 19px
+    }
+
+    .wf-saring-btn.on {
+      background: var(--gelap);
+      color: #fff
+    }
+
+    .wf-saring-btn.aktif {
+      color: var(--acc)
+    }
+
+    .wf-saring-panel {
+      margin: -2px 0 14px;
+      padding: 14px 14px 12px;
+      border-radius: 22px;
+      background: var(--bgc);
+      border: 1px solid var(--cdbrd, transparent);
+      box-shadow: var(--csh);
+      animation: wfPanelMuncul .2s ease-out
+    }
+
+    @keyframes wfPanelMuncul {
+      from {
+        opacity: 0;
+        transform: translateY(-6px)
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wf-saring-panel {
+        animation: none
+      }
+    }
+
+    .wf-saring-lb {
+      margin: 0 2px 8px;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--t3)
+    }
+
+    .wf-chipp-deret {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px
+    }
+
+    .wf-chipp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--brd);
+      border-radius: 999px;
+      background: var(--bgc);
+      color: var(--t1);
+      font: inherit;
+      font-size: .84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s
+    }
+
+    .wf-chipp small {
+      font-size: .74rem;
+      font-weight: 600;
+      color: var(--t3)
+    }
+
+    .wf-chipp.on {
+      background: var(--gelap);
+      border-color: transparent;
+      color: #fff
+    }
+
+    .wf-chipp.on small {
+      color: rgba(255, 255, 255, .7)
+    }
+
+    .wf-saring-kosong {
+      margin: 0 2px 14px;
+      font-size: .85rem;
+      color: var(--t3)
+    }
+
+    .wf-saring-kaki {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--brd)
+    }
+
+    .wf-saring-hapus {
+      background: none;
+      border: none;
+      color: var(--acc);
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      padding: 8px 2px;
+      cursor: pointer
+    }
+
+    .wf-saring-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 2px 6px;
+      font-size: .87rem;
+      color: var(--t3)
+    }
+
+    .wf-saring-info button {
+      background: none;
+      border: none;
+      color: var(--acc);
+      font: inherit;
+      font-weight: 600;
+      padding: 8px 0;
+      cursor: pointer
+    }
+
     /* Penanda posisi kartu geser */
     .wf-titik {
       display: flex;
@@ -2714,6 +3479,52 @@
     .wf-titik span.on {
       width: 18px;
       background: var(--acc)
+    }
+
+    .wf-titik.tx {
+      align-items: center;
+      margin: -13px 0 13px;
+      min-height: 6px
+    }
+
+    .wf-titik small {
+      font-size: .8rem;
+      color: var(--t3)
+    }
+
+    .wf-titik-panah {
+      display: none
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .wf-titik.tx {
+        margin: -6px 0 16px
+      }
+
+      .wf-titik-panah {
+        width: 32px;
+        height: 32px;
+        margin: 0 6px;
+        border: none;
+        border-radius: 50%;
+        background: var(--bgc);
+        color: var(--t1);
+        box-shadow: var(--csh);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer
+      }
+
+      .wf-titik-panah:disabled {
+        opacity: .35;
+        cursor: default
+      }
+
+      .wf-titik-panah svg {
+        width: 16px;
+        height: 16px
+      }
     }
 
     /* ═══════════ HALAMAN DEPAN (LANDING) ═══════════ */
@@ -4430,7 +5241,7 @@
               : 'minus ' + fmtNum(String(-preview)))) : null
         )
       }
-      function Ic(p) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', dangerouslySetInnerHTML: { __html: ({ dashboard: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>', wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>', txn: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>', cat: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>', budget: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', invest: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', edit: '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/>', trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>', x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', menu: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>', transfer: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>', sun: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>', moon: '<path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>', ai: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4"/>', target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>', camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>', doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>', mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>', pie: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>' , scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>', card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>', eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/>', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>', send: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>', plane: '<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>', chevl: '<path d="m15 18-6-6 6-6"/>', chevr: '<path d="m9 18 6-6-6-6"/>', chevd: '<path d="m6 9 6 6 6-6"/>', trend: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>'})[p.n] || '' } }) }
+      function Ic(p) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', dangerouslySetInnerHTML: { __html: ({ dashboard: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>', wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>', txn: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>', cat: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>', budget: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', invest: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', edit: '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/>', trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>', x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', menu: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>', transfer: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>', sun: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>', moon: '<path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>', ai: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4"/>', target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>', camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>', doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>', mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>', pie: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>' , scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>', card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>', eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/>', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>', send: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>', plane: '<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>', chevl: '<path d="m15 18-6-6 6-6"/>', chevr: '<path d="m9 18 6-6-6-6"/>', chevd: '<path d="m6 9 6 6 6-6"/>', trend: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', stat: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-4"/><path d="M13 17V9"/><path d="M18 17V5"/>', saring: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>'})[p.n] || '' } }) }
 
       /* PEMILIH KATEGORI — grid kotak berikon, bukan daftar baris.
          Ikon jadi penanda utama sehingga kategori lebih cepat dikenali daripada teks sebaris. */
@@ -6830,8 +7641,10 @@
           return w || _filtAwal.wl || 'all';
         }), fWl = _fw[0], sFW = _fw[1];
         var _q = useState(function () { return _filtAwal.q || '' }), q = _q[0], sQ = _q[1];
+        var _fc = useState(function () { return _filtAwal.c || '' }), fCat = _fc[0], sFC = _fc[1];
+        var _bs = useState(false), bukaSaring = _bs[0], sBukaSaring = _bs[1]; // panel jenis + kategori di bawah kolom cari
         useEffect(function () { if (p.txnWalletRef) p.txnWalletRef.current = null }, []);
-        useEffect(function () { _filtSimpan({ ty: fTy, wl: fWl, q: q }) }, [fTy, fWl, q]);
+        useEffect(function () { _filtSimpan({ ty: fTy, wl: fWl, q: q, c: fCat }) }, [fTy, fWl, q, fCat]);
         var now2 = new Date(); var _yr = useState(now2.getFullYear()), vYr = _yr[0], sVYr = _yr[1]; var _mn = useState(now2.getMonth()), vMn = _mn[0], sVMn = _mn[1];
         var MOS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         function prevMo() { if (vMn === 0) { sVMn(11); sVYr(vYr - 1) } else sVMn(vMn - 1) }
@@ -6848,9 +7661,68 @@
           // Cukup cocokkan dompetnya: sisi masuk & keluar transfer kini sama-sama tampil,
           // jadi tak perlu lagi menebak pasangan lewat deskripsi.
           if (fWl !== 'all') l = l.filter(function (t) { return t.wallet_id === fWl });
-          if (q.trim()) { var s = q.toLowerCase(); l = l.filter(function (t) { return (t.description || '').toLowerCase().indexOf(s) >= 0 || cn(C, t.category_id).toLowerCase().indexOf(s) >= 0 }) }
+          if (fCat) l = l.filter(function (t) { return t.category_id === fCat });
+          /* Pencarian mencocokkan keterangan, kategori, sub-kategori, nama dompet,
+             dan nominal (angkanya saja, titik pemisah diabaikan; minimal 3 digit
+             supaya "5" tidak mencocokkan hampir semua baris). */
+          if (q.trim()) {
+            var s = q.toLowerCase().trim(), sAngka = s.replace(/[^0-9]/g, '');
+            l = l.filter(function (t) {
+              var hay = [t.description || '', t.category_id ? cn(C, t.category_id) : '', t.sub_category_id ? cn(C, t.sub_category_id) : '', t.wallet_id ? wn(W, t.wallet_id) : ''].join(' ').toLowerCase();
+              return hay.indexOf(s) >= 0 || (sAngka.length >= 3 && String(Math.round(Number(t.amount) || 0)).indexOf(sAngka) >= 0);
+            });
+          }
           return l
-        }, [T, fTy, fWl, q, C, vMn, vYr]);
+        }, [T, W, fTy, fWl, fCat, q, C, vMn, vYr]);
+        /* Ringkasan bulan per dompet untuk kartu geser. Transfer dihitung sebagai
+           transaksi tapi bukan pemasukan/pengeluaran. */
+        var ringkas = useMemo(function () {
+          var m = { all: { i: 0, e: 0, n: 0 } };
+          T.forEach(function (t) {
+            if (!t.date) return;
+            var d = new Date(t.date); if (d.getMonth() !== vMn || d.getFullYear() !== vYr) return;
+            var k = t.wallet_id || '_'; if (!m[k]) m[k] = { i: 0, e: 0, n: 0 };
+            var a = Number(t.amount) || 0; m[k].n++; m.all.n++;
+            if (t.type === 'income') { m[k].i += a; m.all.i += a } else if (t.type === 'expense') { m[k].e += a; m.all.e += a }
+          });
+          return m;
+        }, [T, vMn, vYr]);
+        /* Kartu geser: kartu pertama = arus kas bulan ini (semua dompet), berikutnya
+           satu kartu per dompet. Menggeser memilih dompetnya sebagai saringan daftar
+           setelah gerakannya berhenti. */
+        var geserRef = useRef(null), tundaRef = useRef(null);
+        var _ia = useState(function () { var i = fWl === 'all' ? 0 : W.findIndex(function (w) { return w.id === fWl }) + 1; return Math.max(i, 0) }), idxAktif = _ia[0], sIdxAktif = _ia[1];
+        var _uj = useState({ awal: true, akhir: false }), ujungT = _uj[0], sUjungT = _uj[1];
+        function cekUjungT(el) {
+          if (!el) return;
+          var n = { awal: el.scrollLeft <= 2, akhir: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 };
+          if (n.awal !== ujungT.awal || n.akhir !== ujungT.akhir) sUjungT(n);
+        }
+        function geserGulirT(e) {
+          var el = e.currentTarget, k = el.firstChild; if (!k) return;
+          var i = Math.max(0, Math.min(W.length, Math.round(el.scrollLeft / (k.offsetWidth + 12))));
+          if (i !== idxAktif) sIdxAktif(i);
+          cekUjungT(el);
+          clearTimeout(tundaRef.current);
+          tundaRef.current = setTimeout(function () {
+            var id = i === 0 ? 'all' : (W[i - 1] && W[i - 1].id);
+            if (id && id !== fWl) sFW(id);
+          }, 170);
+        }
+        function geserKeT(arah) {
+          var el = geserRef.current; if (!el || !el.firstChild) return;
+          el.scrollBy({ left: arah * (el.firstChild.offsetWidth + 12), behavior: 'smooth' });
+        }
+        useEffect(function () { return function () { clearTimeout(tundaRef.current) } }, []);
+        // Saringan dompet dari luar (halaman Dompet, ingatan sesi) menggeser kartunya ke dompet itu
+        useEffect(function () {
+          var el = geserRef.current; if (!el || !el.firstChild) return;
+          var i = fWl === 'all' ? 0 : W.findIndex(function (w) { return w.id === fWl }) + 1;
+          if (fWl !== 'all' && i === 0) { sFW('all'); return }
+          var tujuan = i * (el.firstChild.offsetWidth + 12);
+          if (Math.abs(el.scrollLeft - tujuan) > 4) el.scrollTo({ left: tujuan, behavior: 'auto' });
+          sIdxAktif(i); cekUjungT(el);
+        }, [fWl, txPg, W.map(function (w) { return w.id }).join('|')]);
         useEffect(function() {
           if (mo && mo.m === 'add') { try { sessionStorage.setItem('wf_txn_draft', JSON.stringify(f)) } catch(e) {} }
           else if (!mo) { try { sessionStorage.removeItem('wf_txn_draft') } catch(e) {} }
@@ -6951,7 +7823,7 @@
         }
         function del(tx) {
           var isTransfer = tx.type === 'transfer_out' || tx.type === 'transfer_in';
-          cf(isTransfer ? 'Hapus transfer ini? (kedua sisi akan dihapus)' : 'Hapus transaksi ini?').then(function (ok) {
+          cf(isTransfer ? 'Transfer tidak bisa diubah, hanya dihapus lalu dibuat ulang. Hapus transfer ini? (kedua sisi akan dihapus)' : 'Hapus transaksi ini?').then(function (ok) {
             if (!ok) return;
             if (isTransfer) {
               // Find paired transfer — match by type+amount+date+description, different wallet, closest created_at
@@ -7014,94 +7886,156 @@
         // Komposisi pengeluaran per kategori. Dibatasi 5 teratas + "Lainnya" (maks 6 irisan):
         // di atas itu irisan yang berdekatan jadi sulit dibedakan.
         function oAList() { sTxPg('list'); setTimeout(oA, 50) }
-        if (txPg === 'stats') return h(F, null,
-          h('div', { className: 'pg-hd' }, h('div', null, h('h2', null, 'Transaksi')), h('button', { className: 'btn bp', onClick: oAList }, h(Ic, { n: 'plus' }), ' Tambah')),
-          h('div', { className: 'vchips' },
-            h('button', { className: 'vchip', onClick: function () { sTxPg('list') } }, h(Ic, { n: 'list' }), 'Daftar'),
-            h('button', { className: 'vchip act', onClick: function () { sTxPg('stats') } }, h(Ic, { n: 'pie' }), 'Statistik')),
-          h(StatsP, p), cfE);
+        // Satu baris: judul, bulan, pengalih Daftar/Statistik. Tombol + hanya di layar lebar;
+        // di ponsel sudah ada + di navigasi bawah dan di tiap tanggal.
+        function kepalaTx() {
+          var stat = txPg === 'stats';
+          return h('div', { className: 'wf-txhd' },
+            h('h2', null, 'Transaksi'),
+            h('div', { className: 'wf-txhd-kanan' },
+              h('div', { className: 'wf-bulan kecil' },
+                h('button', { onClick: prevMo, 'aria-label': 'Bulan sebelumnya' }, h(Ic, { n: 'chevl' })),
+                h('span', null, MOS[vMn].slice(0, 3), ' ', vYr),
+                h('button', { onClick: nextMo, 'aria-label': 'Bulan berikutnya' }, h(Ic, { n: 'chevr' }))),
+              h('div', { className: 'wf-alih', role: 'group', 'aria-label': 'Tampilan' },
+                h('button', { 'aria-pressed': !stat, 'aria-label': 'Daftar', title: 'Daftar', onClick: function () { sTxPg('list') } }, h(Ic, { n: 'list' })),
+                h('button', { 'aria-pressed': stat, 'aria-label': 'Statistik', title: 'Statistik', onClick: function () { sTxPg('stats') } }, h(Ic, { n: 'stat' }))),
+              h('button', { className: 'bi wf-tx-tambah', 'aria-label': 'Tambah transaksi', title: 'Tambah transaksi', onClick: stat ? oAList : function () { oA() } }, h(Ic, { n: 'plus' }))));
+        }
+        if (txPg === 'stats') return h(F, null, kepalaTx(),
+          h(StatsP, Object.assign({}, p, { bln: { mn: vMn, yr: vYr, prev: prevMo, next: nextMo } })), cfE);
+        // Dompet dipilih lewat kartu geser, jadi tidak dihitung sebagai saringan yang perlu dihapus
+        var adaSaring = fTy !== 'all' || !!fCat || !!q.trim();
+        function resetSaring() { sFT('all'); sFC(''); sQ('') }
+        // Kategori yang ditawarkan sebagai chip: yang dipakai pada tampilan saat ini, terbesar dulu
+        var hitKat = {};
+        T.forEach(function (t) {
+          if (!t.date || !t.category_id || fTy === 'transfer') return;
+          var d = new Date(t.date);
+          if (!q.trim() && !(d.getMonth() === vMn && d.getFullYear() === vYr)) return;
+          if (fTy !== 'all' && t.type !== fTy) return;
+          if (fWl !== 'all' && t.wallet_id !== fWl) return;
+          var k = hitKat[t.category_id] || (hitKat[t.category_id] = { total: 0, n: 0 }); k.total += Number(t.amount) || 0; k.n++;
+        });
+        var idKat = Object.keys(hitKat);
+        if (fCat && idKat.indexOf(fCat) < 0) idKat.push(fCat);
+        idKat.sort(function (x, y) { return ((hitKat[y] || { total: 0 }).total) - ((hitKat[x] || { total: 0 }).total) });
+        var rAll = ringkas.all, rSel = rAll.i - rAll.e;
+        function kartuArusKas() {
+          return h('div', { key: 'semua', className: 'wf-kartu biru wf-gs' + (idxAktif === 0 ? '' : ' nonaktif'), style: { cursor: 'default' }, 'aria-label': 'Arus kas ' + MOS[vMn] + ', semua dompet' },
+            h('div', { className: 'wf-kartu-atas' },
+              h('span', { className: 'wf-kartu-judul' }, 'Arus kas ' + MOS[vMn])),
+            h('div', null,
+              h('div', { className: 'wf-label' }, 'Selisih dari ' + rAll.n + ' transaksi'),
+              h('div', { className: 'wf-angka' }, rSel > 0 ? '+' : null, angkaRp(rSel))),
+            h('div', { className: 'wf-kartu-kaki' },
+              h('span', { className: 'wf-pil' }, 'Masuk ', fmtPendek(rAll.i)),
+              h('span', { className: 'wf-pil' }, 'Keluar ', fmtPendek(rAll.e))));
+        }
+        function kartuDompetT(w, i) {
+          var kartu = w.group_type === 'card', r = ringkas[w.id] || { i: 0, e: 0, n: 0 }, bal = Number(w.balance) || 0, lg = logoDompet(w);
+          var g = WGROUPS.find(function (x) { return x.id === w.group_type }) || { lb: 'Lainnya' };
+          return h('div', { key: w.id, className: 'wf-kartu wf-gs' + (kartu ? ' gelap' : '') + (idxAktif === i + 1 ? '' : ' nonaktif'), style: Object.assign({ cursor: 'default' }, kartu ? null : { background: gradienDompet(w.color), boxShadow: '0 12px 26px ' + warnaRgba(w.color, .24) }) },
+            h('div', { className: 'wf-kartu-atas' },
+              h('span', { className: 'wf-kartu-judul' }, w.name),
+              lg ? h('span', { className: 'wf-logo-plat', 'aria-hidden': 'true' }, h('img', { src: lg, alt: '' })) : h('span', { 'aria-hidden': 'true' }, h(Ic, { n: kartu ? 'card' : 'wallet' }))),
+            h('div', null,
+              h('div', { className: 'wf-label' }, kartu ? (bal < 0 ? 'Tagihan berjalan' : 'Saldo kartu') : 'Saldo saat ini'),
+              h('div', { className: 'wf-angka' }, angkaRp(kartu ? Math.abs(bal) : bal))),
+            h('div', { className: 'wf-kartu-bawah', style: { alignItems: 'center' } },
+              h('span', { style: { fontSize: '.93rem', fontWeight: 500 } }, g.lb),
+              h('span', { style: { fontSize: '.87rem', fontWeight: 600, opacity: .9 } }, r.n + ' transaksi')));
+        }
+        function barisTx(tx) {
+          var isTrIn = tx.type === 'transfer_in', isTrOut = tx.type === 'transfer_out', isInc = tx.type === 'income', isTr = isTrIn || isTrOut;
+          // Transfer masuk menambah saldo, transfer keluar mengurangi, tandanya harus ikut
+          var masuk = isInc || isTrIn;
+          var col = isTr ? 'var(--blu)' : (isInc ? 'var(--pos)' : 'var(--t1)');
+          var trDest = '';
+          if (isTr) {
+            var pairType = isTrOut ? 'transfer_in' : 'transfer_out';
+            var pr = T.find(function (tt) { return tt.type === pairType && tt.description === tx.description && Number(tt.amount) === Number(tx.amount) && tt.date === tx.date && tt.wallet_id !== tx.wallet_id });
+            if (pr) trDest = wn(W, pr.wallet_id);
+          }
+          var cat = tx.category_id ? fid(C, tx.category_id) : null, sub = tx.sub_category_id ? fid(C, tx.sub_category_id) : null, dompet = tx.wallet_id ? wn(W, tx.wallet_id) : '';
+          var judul = isTr ? ((isTrIn ? 'Transfer masuk' : 'Transfer keluar') + (trDest ? (isTrIn ? ' dari ' : ' ke ') + trDest : '')) : (tx.description || (sub && sub.name) || (cat && cat.name) || '-');
+          var ket = (isTr ? [] : [cat ? cat.name + (sub ? ' › ' + sub.name : '') : 'Tanpa kategori']).concat(dompet ? [dompet] : []).join(', ');
+          return h('button', { key: tx.id, type: 'button', className: 'wf-baris wf-baris-btn', 'aria-label': (isTr ? 'Hapus ' : 'Ubah ') + judul, onClick: function () { if (isTr) del(tx); else oE(tx) } },
+            h('span', { className: 'wf-ikon' + (isInc ? ' masuk' : isTr ? ' transfer' : ''), 'aria-hidden': 'true' }, (cat && cat.icon && !isTr) ? h(Emo, { e: cat.icon, s: 26 }) : (isTrIn ? '↙' : isTrOut ? '↗' : isInc ? '↗' : '↘')),
+            h('div', { className: 'wf-isi' },
+              h('b', null, judul, tx.installment_count ? h('span', { className: 'wf-cicil' }, tx.installment_count + 'x') : null),
+              h('small', null, ket)),
+            h('div', { className: 'wf-nilai' },
+              h('b', { style: { color: col } }, masuk ? '+' : '-', 'Rp', fmtAngka(tx.amount)),
+              (fWl !== 'all' && runBalMap[tx.id] !== undefined) ? h('small', null, 'Saldo ', fmt(runBalMap[tx.id])) : null));
+        }
+        var nKartu = W.length + 1;
+        var JENIS_TX = [['all', 'Semua'], ['expense', 'Pengeluaran'], ['income', 'Pemasukan'], ['transfer', 'Transfer']];
+        var lbJenis = (JENIS_TX.find(function (x) { return x[0] === fTy }) || ['', ''])[1];
+        var katAktif = fCat ? fid(C, fCat) : null;
+        var nSaring = (fTy !== 'all' ? 1 : 0) + (katAktif ? 1 : 0);
+        // Ganti jenis: kategori yang tidak cocok dengan jenis baru ikut dilepas agar daftar tidak kosong tanpa sebab
+        function pilihJenis(v) {
+          if (fTy === v) v = 'all'; // ketuk lagi = batal
+          sFT(v);
+          if (katAktif && (v === 'transfer' || (v !== 'all' && katAktif.type && katAktif.type !== v))) sFC('');
+        }
         return h(F, null,
-          h('div', { className: 'pg-hd' }, h('div', null, h('h2', null, 'Transaksi')), h('button', { className: 'btn bp', onClick: oA }, h(Ic, { n: 'plus' }), ' Tambah')),
-          h('div', { className: 'vchips' },
-            h('button', { className: 'vchip act', onClick: function () { sTxPg('list') } }, h(Ic, { n: 'list' }), 'Daftar'),
-            h('button', { className: 'vchip', onClick: function () { sTxPg('stats') } }, h(Ic, { n: 'pie' }), 'Statistik')),
-          // Month navigator + cashflow summary
-          h('div', { style: { marginBottom: 10 } },
-            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 8 } },
-              h('button', { className: 'btn bs', style: { padding: '4px 10px', fontSize: '.8rem' }, onClick: prevMo }, '◀'),
-              h('span', { style: { fontWeight: 700, fontSize: '.9rem', minWidth: 130, textAlign: 'center' } }, MOS[vMn], ' ', vYr),
-              h('button', { className: 'btn bs', style: { padding: '4px 10px', fontSize: '.8rem' }, onClick: nextMo }, '▶')),
-            // Cashflow pills — show wallet balance if filtered, else monthly totals
-            fWl !== 'all' ? function () {
-              var sel = fid(W, fWl); return sel ? h('div', { style: { background: 'linear-gradient(135deg,var(--accbg),var(--blubg))', borderRadius: 8, padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
-                h('div', null,
-                  h('div', { style: { fontSize: '.72rem', color: 'var(--t3)', marginBottom: 2 } }, sel.name),
-                  h('div', { style: { fontWeight: 700, fontSize: '1.1rem', color: 'var(--acc)' } }, fmt(sel.balance))),
-                h('div', { style: { textAlign: 'right' } },
-                  h('div', { style: { fontSize: '.65rem', color: 'var(--t3)', marginBottom: 2 } }, list.length + ' transaksi bulan ini'),
-                  h('div', { style: { fontSize: '.78rem', fontWeight: 600, color: (moInc - moExp) >= 0 ? 'var(--pos)' : 'var(--red)' } }, ((moInc - moExp) >= 0 ? '+' : '') + fmt(moInc - moExp)))) : null
-            }() :
-              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 } },
-                h('div', { style: { background: 'var(--posbg)', borderRadius: 8, padding: '8px 10px', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '.65rem', color: 'var(--t3)', marginBottom: 2 } }, 'Pemasukan'),
-                  h('div', { style: { fontWeight: 700, color: 'var(--pos)', fontSize: '.82rem' } }, fmt(moInc))),
-                h('div', { style: { background: 'var(--redbg)', borderRadius: 8, padding: '8px 10px', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '.65rem', color: 'var(--t3)', marginBottom: 2 } }, 'Pengeluaran'),
-                  h('div', { style: { fontWeight: 700, color: 'var(--red)', fontSize: '.82rem' } }, fmt(moExp))),
-                h('div', { style: { background: (moInc - moExp) >= 0 ? 'var(--posbg)' : 'var(--redbg)', borderRadius: 8, padding: '8px 10px', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '.65rem', color: 'var(--t3)', marginBottom: 2 } }, 'Selisih'),
-                  h('div', { style: { fontWeight: 700, color: (moInc - moExp) >= 0 ? 'var(--pos)' : 'var(--red)', fontSize: '.82rem' } }, fmt(moInc - moExp))))),
-          h('div', { className: 'fbar' },
-            h('input', { className: 'fi', placeholder: 'Cari semua...', value: q, onChange: function (e) { sQ(e.target.value) }, style: { maxWidth: 180 } }),
-            h('select', { className: 'fi', value: fTy, onChange: function (e) { sFT(e.target.value) }, style: { maxWidth: 130 } }, h('option', { value: 'all' }, 'Semua'), h('option', { value: 'income' }, 'Masuk'), h('option', { value: 'expense' }, 'Keluar'), h('option', { value: 'transfer' }, 'Transfer')),
-            h('select', { className: 'fi', value: fWl, onChange: function (e) { sFW(e.target.value) }, style: { maxWidth: 140 } }, h('option', { value: 'all' }, 'Semua Dompet'), W.map(function (w) { return h('option', { key: w.id, value: w.id }, w.name + ' (' + fmt(w.balance) + ')') }))),
-          h('div', { className: 'cd', style: { padding: 0, overflow: 'hidden' } },
-            list.length === 0 ? h('div', { className: 'empty', style: { padding: 32 } }, h('div', { className: 'ei' }, '📋'), h('h3', null, 'Tidak ada transaksi'), h('p', null, 'di ', MOS[vMn], ' ', vYr)) :
-              grouped.map(function (grp) {
-                var dInc = grp.txns.filter(function (t) { return t.type === 'income' }).reduce(function (s, t) { return s + (Number(t.amount) || 0) }, 0);
-                var dExp = grp.txns.filter(function (t) { return t.type === 'expense' }).reduce(function (s, t) { return s + (Number(t.amount) || 0) }, 0);
-                var dStr = grp.date ? new Date(grp.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
-                return h('div', { key: grp.date },
-                  h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 16px', background: 'var(--bgc2)', borderBottom: '1px solid var(--brd)', borderTop: '1px solid var(--brd)', cursor: 'pointer' }, onClick: function () { oA(grp.date) }, title: 'Tambah transaksi di tanggal ini' },
-                    h('span', { style: { fontSize: '.78rem', fontWeight: 700, color: 'var(--t2)', display: 'flex', alignItems: 'center', gap: 6 } }, dStr,
-                      h('span', { style: { fontSize: '.9rem', fontWeight: 700, color: 'var(--acc)', lineHeight: 1 } }, '+')),
-                    h('span', { style: { fontSize: '.72rem', display: 'flex', gap: 8 } },
-                      dInc > 0 ? h('span', { style: { color: 'var(--acc)', fontWeight: 600 } }, '+', fmt(dInc)) : null,
-                      dExp > 0 ? h('span', { style: { color: 'var(--red)', fontWeight: 600 } }, '-', fmt(dExp)) : null)),
-                  grp.txns.map(function (tx) {
-                    var isTrIn = tx.type === 'transfer_in', isTrOut = tx.type === 'transfer_out';
-                    var isInc = tx.type === 'income'; var isTr = isTrIn || isTrOut;
-                    // Transfer masuk menambah saldo, transfer keluar mengurangi — tandanya harus ikut
-                    var masuk = isInc || isTrIn;
-                    var col = isTr ? 'var(--blu)' : (isInc ? 'var(--pos)' : 'var(--red)');
-                    var sign = masuk ? '+' : '-';
-                    // Pasangan transfer: cari sisi lawannya untuk menampilkan arah
-                    var trDest = '';
-                    if (isTr) {
-                      var pairType = isTrOut ? 'transfer_in' : 'transfer_out';
-                      var pr = T.find(function (tt) { return tt.type === pairType && tt.description === tx.description && Number(tt.amount) === Number(tx.amount) && tt.date === tx.date && tt.wallet_id !== tx.wallet_id });
-                      if (pr) trDest = wn(W, pr.wallet_id);
-                    }
-                    var subCatName = tx.sub_category_id ? cn(C, tx.sub_category_id) : ''; var catName = tx.category_id ? cn(C, tx.category_id) : ''; var walletName = tx.wallet_id ? wn(W, tx.wallet_id) : '';
-                    return h('div', { key: tx.id, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderBottom: '1px solid var(--brd)' } },
-                      h('div', { style: { width: 36, height: 36, borderRadius: 9, background: isInc ? 'var(--posbg)' : isTr ? 'var(--blubg)' : 'var(--redbg)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 14, fontWeight: 600, color: col } }, isTrIn ? '↙' : isTrOut ? '↗' : isInc ? '↗' : '↘'),
-                      h('div', { style: { flex: 1, minWidth: 0 } },
-                        h('div', { style: { fontSize: '.88rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 3 } },
-                          isTr ? ((isTrIn ? 'Transfer masuk' : 'Transfer keluar') + (trDest ? (isTrIn ? ' dari ' + trDest : ' ke ' + trDest) : '')) : (tx.description || catName || '-'),
-                          tx.installment_count ? h('span', { style: { fontSize: '.68rem', background: 'var(--blubg)', color: 'var(--blu)', padding: '1px 5px', borderRadius: 4, marginLeft: 5 } }, tx.installment_count + 'x') : null),
-                        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4 } },
-                          walletName ? h('span', { style: { fontSize: '.7rem', background: 'var(--bgi)', color: 'var(--t2)', padding: '1px 6px', borderRadius: 4 } }, '💳 ', walletName) : null,
-                          isTr && trDest ? h('span', { style: { fontSize: '.7rem', background: 'var(--blubg)', color: 'var(--blu)', padding: '1px 6px', borderRadius: 4 } }, isTrIn ? '← ' : '→ ', trDest) : null,
-                          !isTr && catName ? h('span', { style: { fontSize: '.7rem', background: 'var(--bgi)', color: 'var(--t2)', padding: '1px 6px', borderRadius: 4 } }, '🏷 ', catName) : null,
-                          !isTr && subCatName ? h('span', { style: { fontSize: '.7rem', background: 'var(--accbg)', color: 'var(--acc)', padding: '1px 6px', borderRadius: 4 } }, '↳ ', subCatName) : null)),
-                      h('div', { style: { textAlign: 'right', flexShrink: 0, marginRight: 4 } },
-                        h('div', { style: { fontWeight: 700, fontSize: '.9rem', color: col } }, sign, fmt(tx.amount)),
-                        runBalMap[tx.id] !== undefined ? h('div', { style: { fontSize: '.68rem', color: 'var(--t3)', marginTop: 2, whiteSpace: 'nowrap' } }, 'Saldo ', fmt(runBalMap[tx.id])) : null),
-                      h('button', { className: 'bi', style: { flexShrink: 0 }, onClick: function () { oE(tx) } }, h(Ic, { n: 'edit' })),
-                      h('button', { className: 'bi', style: { flexShrink: 0, color: 'var(--red)' }, onClick: function () { del(tx) } }, h(Ic, { n: 'trash' })))
-                  }))
-              })),
-          h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Tambah Transaksi' : 'Edit Transaksi', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
+          kepalaTx(),
+          // Kartu geser: arus kas bulan ini, lalu satu kartu per dompet
+          h('div', { className: 'wf-geser', ref: geserRef, role: 'region', 'aria-label': 'Arus kas dan dompet, geser untuk memilih dompet', onScroll: geserGulirT }, [kartuArusKas()].concat(W.map(kartuDompetT))),
+          W.length > 0 ? h('div', { className: 'wf-titik tx' },
+            h('button', { className: 'wf-titik-panah', 'aria-label': 'Kartu sebelumnya', title: 'Sebelumnya', disabled: ujungT.awal, onClick: function () { geserKeT(-1) } }, h(Ic, { n: 'chevl' })),
+            nKartu <= 10 ? Array.apply(null, Array(nKartu)).map(function (_, i) { return h('span', { key: i, className: i === idxAktif ? 'on' : '', 'aria-hidden': 'true' }) })
+              : h('small', null, (idxAktif + 1) + ' / ' + nKartu),
+            h('button', { className: 'wf-titik-panah', 'aria-label': 'Kartu berikutnya', title: 'Berikutnya', disabled: ujungT.akhir, onClick: function () { geserKeT(1) } }, h(Ic, { n: 'chevr' }))) : null,
+          // Satu kolom: cari teks, saringan aktif tampil sebagai token, tombol saring membuka panel jenis + kategori
+          h('div', { className: 'wf-cari' },
+            h(Ic, { n: 'search' }),
+            // Satu token saja: kategori bila dipilih (jenisnya sudah tersirat), kalau tidak jenisnya
+            nSaring ? h('button', { className: 'wf-token', 'aria-label': 'Hapus saringan ' + (katAktif ? katAktif.name : lbJenis), title: 'Hapus saringan', onClick: function () { sFT('all'); sFC('') } },
+              katAktif ? h(Emo, { e: katAktif.icon || '📋', s: 15 }) : null, h('span', null, katAktif ? katAktif.name : lbJenis), h(Ic, { n: 'x' })) : null,
+            h('input', { type: 'search', 'aria-label': 'Cari transaksi', placeholder: nSaring ? 'Cari' : 'Cari catatan, kategori, nominal', value: q, onChange: function (e) { sQ(e.target.value) } }),
+            q ? h('button', { className: 'bi', 'aria-label': 'Hapus pencarian', title: 'Hapus pencarian', onClick: function () { sQ('') } }, h(Ic, { n: 'x' })) : null,
+            h('button', { className: 'wf-saring-btn' + (bukaSaring ? ' on' : nSaring ? ' aktif' : ''), 'aria-expanded': bukaSaring, 'aria-label': 'Saring jenis dan kategori', title: 'Saring jenis dan kategori', onClick: function () { sBukaSaring(!bukaSaring) } }, h(Ic, { n: 'saring' }))),
+          bukaSaring ? h('div', { className: 'wf-saring-panel', role: 'group', 'aria-label': 'Saring transaksi' },
+            h('div', { className: 'wf-saring-lb' }, 'Jenis'),
+            h('div', { className: 'wf-chipp-deret' }, JENIS_TX.slice(1).map(function (x) {
+              var on = fTy === x[0];
+              return h('button', { key: x[0], className: 'wf-chipp' + (on ? ' on' : ''), 'aria-pressed': on, onClick: function () { pilihJenis(x[0]) } }, x[1]);
+            })),
+            fTy === 'transfer' ? null : h(F, null,
+              h('div', { className: 'wf-saring-lb' }, 'Kategori'),
+              idKat.length === 0 ? h('p', { className: 'wf-saring-kosong' }, 'Belum ada kategori terpakai di ' + MOS[vMn]) :
+                h('div', { className: 'wf-chipp-deret' },
+                  idKat.map(function (id) {
+                    var c = fid(C, id); if (!c) return null; var on = fCat === id, n = (hitKat[id] || { n: 0 }).n;
+                    return h('button', { key: id, className: 'wf-chipp' + (on ? ' on' : ''), 'aria-pressed': on, onClick: function () { sFC(on ? '' : id) } }, h(Emo, { e: c.icon || '📋', s: 17 }), c.name, n ? h('small', null, n) : null);
+                  }))),
+            h('div', { className: 'wf-saring-kaki' },
+              nSaring ? h('button', { className: 'wf-saring-hapus', onClick: function () { sFT('all'); sFC('') } }, 'Hapus saringan') : h('span'),
+              h('button', { className: 'btn bp', onClick: function () { sBukaSaring(false) } }, 'Lihat ' + list.length + ' transaksi'))) : null,
+          adaSaring && !bukaSaring ? h('div', { className: 'wf-saring-info' },
+            h('span', null, list.length + ' transaksi', q.trim() ? ', dari semua bulan' : ''),
+            h('button', { onClick: resetSaring }, 'Hapus saringan')) : null,
+          list.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '📋'), h('h3', null, 'Tidak ada transaksi'), h('p', null, q.trim() ? 'untuk "' + q.trim() + '"' : 'di ' + MOS[vMn] + ' ' + vYr),
+            adaSaring ? h('button', { className: 'btn bs', style: { marginTop: 12 }, onClick: resetSaring }, 'Hapus saringan') : h('button', { className: 'btn bp', style: { marginTop: 12 }, onClick: function () { oA() } }, 'Catat transaksi'))) :
+            grouped.map(function (grp) {
+              var dInc = grp.txns.filter(function (t) { return t.type === 'income' }).reduce(function (s2, t) { return s2 + (Number(t.amount) || 0) }, 0);
+              var dExp = grp.txns.filter(function (t) { return t.type === 'expense' }).reduce(function (s2, t) { return s2 + (Number(t.amount) || 0) }, 0);
+              // Bulan disingkat agar judul tetap satu baris di samping total harian; tahun hanya bila bukan tahun ini
+              var dTgl = grp.date ? tglLokal(grp.date) : null;
+              var dStr = dTgl ? dTgl.toLocaleDateString('id-ID', dTgl.getFullYear() === new Date().getFullYear() ? { weekday: 'long', day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : 'Tanpa tanggal';
+              return h('section', { key: grp.date, style: { marginBottom: 18 } },
+                h('div', { className: 'wf-judul' },
+                  h('h3', null, dStr),
+                  h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' } },
+                    dInc > 0 ? h('span', { className: 'wf-judul-info', style: { color: 'var(--pos)' } }, '+', fmtPendek(dInc)) : null,
+                    dExp > 0 ? h('span', { className: 'wf-judul-info' }, '-', fmtPendek(dExp)) : null,
+                    h('button', { className: 'bi', 'aria-label': 'Tambah transaksi di tanggal ini', title: 'Tambah transaksi di tanggal ini', onClick: function () { oA(grp.date) }, style: { width: 34, height: 34, padding: 0, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)' } }, h(Ic, { n: 'plus' })))),
+                h('div', { className: 'cd', style: { padding: '4px 0', overflow: 'hidden' } }, grp.txns.map(barisTx)));
+            }),
+          h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Catat transaksi' : 'Ubah transaksi', footer: h(F, null, (mo && mo.m === 'edit' && mo.d) ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var d0 = mo.d; sM(null); del(d0) } }, 'Hapus') : null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             mo && mo.m === 'add' && draftRestored ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, background: 'var(--accbg)', border: '1px solid var(--acc)', padding: '8px 12px', borderRadius: 8, marginBottom: 12, fontSize: '.78rem' } },
               h('span', { style: { flex: 1, color: 'var(--acc)', fontWeight: 600 } }, '📋 Form dilanjutkan dari sebelumnya'),
               h('button', { style: { border: 'none', background: 'none', color: 'var(--t3)', cursor: 'pointer', fontSize: 15, lineHeight: 1, padding: '0 2px', flexShrink: 0 }, onClick: function() { sDr(false) } }, '✕')) : null,
@@ -7109,7 +8043,7 @@
               h('button', { className: 'tab' + (f.type === 'expense' ? ' act' : ''), onClick: function () { var n = {}; for (var x in f) n[x] = f[x]; n.type = 'expense'; n.category_id = ''; n.sub_category_id = ''; sF(n); sSplits(null) } }, 'Pengeluaran'),
               h('button', { className: 'tab' + (f.type === 'income' ? ' act' : ''), onClick: function () { var n = {}; for (var x in f) n[x] = f[x]; n.type = 'income'; n.category_id = ''; n.sub_category_id = ''; sF(n); sSplits(null) } }, 'Pemasukan'),
               h('button', { className: 'tab' + (f.type === 'transfer' ? ' act' : ''), onClick: function () { var n = {}; for (var x in f) n[x] = f[x]; n.type = 'transfer'; sF(n); sSplits(null) } }, 'Transfer'))),
-            h('div', { className: 'fr' }, h('div', { className: 'fg' }, h('label', null, 'Jumlah'), h(NumInput, { value: f.amount, onChange: function (v) { var n = {}; for (var x in f) n[x] = f[x]; n.amount = v; sF(n) } })), h('div', { className: 'fg' }, h('label', null, 'Tanggal'), h('input', { className: 'fi', type: 'date', value: f.date, onChange: function (e) { var n = {}; for (var x in f) n[x] = f[x]; n.date = e.target.value; sF(n) } }))),
+            h('div', { className: 'fg wf-nominal' }, h('label', null, 'Jumlah'), h(NumInput, { value: f.amount, onChange: function (v) { var n = {}; for (var x in f) n[x] = f[x]; n.amount = v; sF(n) }, style: { fontSize: '1.9rem', padding: '12px 16px' } })),
             f.type === 'transfer' ? h(F, null,
               h('div', { className: 'fg' }, h('label', null, 'Dari Dompet'), h('select', { className: 'fi', value: f.wallet_id, onChange: function (e) { var n = {}; for (var x in f) n[x] = f[x]; n.wallet_id = e.target.value; sF(n) } }, h('option', { value: '' }, '-- Pilih --'), W.map(function (w) { return h('option', { key: w.id, value: w.id }, w.name + ' (' + fmt(Number(w.balance) || 0) + ')') }))),
               h('div', { className: 'fg' }, h('label', null, 'Ke Dompet'), h('select', { className: 'fi', value: f.wallet_id_to, onChange: function (e) { var n = {}; for (var x in f) n[x] = f[x]; n.wallet_id_to = e.target.value; sF(n) } }, h('option', { value: '' }, '-- Pilih --'), W.filter(function (w) { return w.id !== f.wallet_id }).map(function (w) { return h('option', { key: w.id, value: w.id }, w.name + ' (' + fmt(Number(w.balance) || 0) + ')') })))) :
@@ -7144,7 +8078,8 @@
                         return h('span', { style: { fontSize: '.75rem', fontWeight: 600, color: diff === 0 ? 'var(--acc)' : 'var(--org)' } }, diff === 0 ? '✓ Total cocok' : (diff > 0 ? 'Sisa ' + fmt(diff) : 'Lebih ' + fmt(-diff)));
                       })()))
                   : h('button', { className: 'btn bs', style: { width: '100%', justifyContent: 'center', fontSize: '.8rem', marginBottom: 12 }, onClick: startSplit }, 'Split Transaksi (beda kategori)')) : null),
-            h('div', { className: 'fg' }, h('label', null, 'Keterangan'), h('input', { className: 'fi', placeholder: 'cth: Makan siang, Gaji...', value: f.description, onChange: function (e) { var n = {}; for (var x in f) n[x] = f[x]; n.description = e.target.value; sF(n) } })),
+            h('div', { className: 'fg' }, h('label', null, 'Keterangan'), h('input', { className: 'fi', placeholder: 'Misalnya makan siang, gaji', value: f.description, onChange: function (e) { var n = {}; for (var x in f) n[x] = f[x]; n.description = e.target.value; sF(n) } })),
+            h('div', { className: 'fg' }, h('label', null, 'Tanggal'), h('input', { className: 'fi', type: 'date', value: f.date, onChange: function (e) { var n = {}; for (var x in f) n[x] = f[x]; n.date = e.target.value; sF(n) } })),
             canInst ? h(F, null, h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', padding: '10px 12px', background: 'var(--bgi)', borderRadius: 8 }, onClick: function () { var n = {}; for (var x in f) n[x] = f[x]; n.is_installment = !f.is_installment; sF(n) } }, h('div', { style: { width: 44, height: 24, borderRadius: 12, background: f.is_installment ? 'var(--acc)' : 'var(--brd)', position: 'relative', transition: 'background .2s', flexShrink: 0 } }, h('div', { style: { width: 18, height: 18, borderRadius: 9, background: '#fff', position: 'absolute', top: 3, left: f.is_installment ? 23 : 3, transition: 'left .2s' } })), h('span', { style: { fontWeight: 600, fontSize: '.85rem' } }, 'Bagi ke Beberapa Bulan')),
               f.is_installment ? h('div', { className: 'fg' }, h('label', null, 'Jumlah Bulan'), h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, [2, 3, 4, 6, 12].map(function (m) { return h('button', { key: m, className: 'btn ' + (f.installment_count === m ? 'bp' : 'bs'), style: { padding: '4px 12px', fontSize: '.78rem' }, onClick: function () { var n = {}; for (var x in f) n[x] = f[x]; n.installment_count = m; sF(n) } }, m + 'x') })), mAmt > 0 ? h('div', { style: { marginTop: 6, fontSize: '.8rem', color: 'var(--blu)', background: 'var(--blubg)', padding: '8px 12px', borderRadius: 8 } }, '📅 ', fmt(mAmt), '/bln × ', f.installment_count, ' bln = ', fmt(Number(f.amount))) : null) : null) : null),
           cfE)
@@ -7655,8 +8590,11 @@
       function StatsP(p) {
         var T = p.T, C = p.C, W = p.W; var now = new Date();
         var _yr = useState(now.getFullYear()), yr = _yr[0], sYr = _yr[1]; var _mn = useState(now.getMonth()), mn = _mn[0], sMn = _mn[1];
+        // Dari halaman Transaksi: bulan dipegang kepala halaman, sama untuk Daftar dan Statistik
+        var bln = p.bln; if (bln) { yr = bln.yr; mn = bln.mn }
         var _tab = useState('expense'), tab = _tab[0], sTb = _tab[1]; var _exp = useState(null), ex = _exp[0], sEx = _exp[1]; var _sd = useState(null), sd = _sd[0], sSd = _sd[1];
         var _sl = useState(null), slice = _sl[0], sSlice = _sl[1]; // irisan donat yang sedang disorot
+        useEffect(function () { sEx(null); sSd(null); sSlice(null) }, [mn, yr]);
         var mos = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         var moTxns = T.filter(function (t) { if (!t.date) return false; var d = new Date(t.date); return d.getMonth() === mn && d.getFullYear() === yr });
         var expT = moTxns.filter(function (t) { return t.type === 'expense' }), incT = moTxns.filter(function (t) { return t.type === 'income' });
@@ -7700,12 +8638,12 @@
             h('div', { className: 'tabs', role: 'tablist', 'aria-label': 'Jenis' },
               h('button', { className: 'tab' + (keluar ? ' act' : ''), role: 'tab', 'aria-selected': keluar, onClick: function () { gantiTab('expense') } }, 'Keluar'),
               h('button', { className: 'tab' + (!keluar ? ' act' : ''), role: 'tab', 'aria-selected': !keluar, onClick: function () { gantiTab('income') } }, 'Masuk')),
-            h('div', { className: 'wf-bulan' },
+            bln ? null : h('div', { className: 'wf-bulan' },
               h('button', { onClick: pM, 'aria-label': 'Bulan sebelumnya' }, h(Ic, { n: 'chevl' })),
               h('span', null, mos[mn], ' ', yr),
               h('button', { onClick: nM, 'aria-label': 'Bulan berikutnya' }, h(Ic, { n: 'chevr' })))),
 
-          h('div', { className: 'wf-kartu' + (keluar ? '' : ' biru'), style: { cursor: 'default', marginBottom: 22 } },
+          h('div', { className: 'wf-kartu ringkas' + (keluar ? '' : ' biru'), style: { cursor: 'default', marginBottom: 22 } },
             h('div', { className: 'wf-kartu-atas', style: { alignItems: 'center' } },
               h('span', null, h(Ic, { n: keluar ? 'pie' : 'trend' }), (keluar ? 'Pengeluaran ' : 'Pemasukan ') + MOF[mn]),
               h('span', { className: 'wf-chip' + (keluar ? '' : ' gelap') }, beda === null ? 'Tanpa data ' + mos[pmn] : (beda > 0 ? '↑ ' : beda < 0 ? '↓ ' : '') + Math.abs(beda) + '% dari ' + mos[pmn])),
@@ -9167,12 +10105,25 @@
         var blnBerjalan = vMo === mo2 && vYr === yr;
         var jatahMap = {};
         if (blnBerjalan) jatahHarian(B, C, T).forEach(function (x) { jatahMap[x.cat.id] = x });
-        function barisJatah(catId) {
-          var j = jatahMap[catId]; if (!j || j.pagu <= 0) return null;
-          var col = j.sisaHariIni <= 0 ? 'var(--red)' : j.pct >= 75 ? 'var(--org)' : 'var(--acc)';
-          return h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: '.72rem', marginTop: 6, padding: '4px 8px', background: 'var(--bgi)', borderRadius: 6 } },
-            h('span', { style: { color: 'var(--t3)' } }, 'Jatah hari ini ', h('b', { style: { color: 'var(--t2)' } }, fmt(j.jatah))),
-            h('span', { style: { color: 'var(--t3)' } }, 'sisa ', h('b', { style: { color: col } }, j.sisaHariIni > 0 ? fmt(j.sisaHariIni) : 'habis')));
+        function warnaPct(x) { return x >= 100 ? 'var(--red)' : x >= 80 ? 'var(--org)' : 'var(--acc)' }
+        function tambahUntuk(catId, parId) { sF(Object.assign(defF(), { category_id: catId })); sSelPar(parId); sMo({ m: 'add' }) }
+        function bukaDetail(cat, b, total, sp, txns) { sDetB({ cat: cat, b: b || null, budget: total, spent: sp, pct: total > 0 ? Math.round(sp / total * 100) : 0, txns: txns }) }
+        // Satu baris anggaran: nama + persen, terpakai dari pagu, bilah, lalu sisa bulan & jatah hari ini
+        function barisAnggaran(o) {
+          var pct = o.budget > 0 ? Math.round(o.spent / o.budget * 100) : 0, col = warnaPct(pct), sisa = o.budget - o.spent;
+          var j = o.jatahId ? jatahMap[o.jatahId] : null; if (j && !(j.pagu > 0)) j = null;
+          return h('button', { key: o.key, type: 'button', className: 'wf-ang' + (o.sub ? ' sub' : ''), onClick: o.onClick, 'aria-expanded': o.buka === undefined ? undefined : o.buka },
+            h('span', { className: 'wf-ikon' + (o.sub ? ' kecil' : ''), 'aria-hidden': 'true' }, h(Emo, { e: o.ikon || '📋', s: o.sub ? 22 : 26 })),
+            h('div', { className: 'wf-ang-isi' },
+              h('div', { className: 'wf-ang-atas' },
+                h('b', null, o.nama, o.label ? h('span', { className: 'wf-ang-label' }, o.label) : null),
+                h('span', { style: { color: col } }, pct + '%')),
+              h('div', { className: 'wf-ang-angka' }, h('span', null, fmt(o.spent)), ' dari ', fmt(o.budget)),
+              h('div', { className: 'wf-bar tipis' }, h('div', { style: { width: Math.min(pct, 100) + '%', background: col } })),
+              h('div', { className: 'wf-ang-bawah' },
+                h('span', { style: sisa < 0 ? { color: 'var(--red)', fontWeight: 600 } : null }, sisa < 0 ? 'Lewat ' + fmtPendek(-sisa) : 'Sisa ' + fmtPendek(sisa)),
+                j ? h('span', { style: j.sisaHariIni > 0 ? null : { color: 'var(--red)', fontWeight: 600 } }, j.sisaHariIni > 0 ? 'Hari ini masih ' + fmtPendek(j.sisaHariIni) : 'Jatah hari ini habis') : null)),
+            o.buka !== undefined ? h('span', { className: 'wf-ang-chev' + (o.buka ? ' buka' : ''), 'aria-hidden': 'true' }, h(Ic, { n: 'chevd' })) : null);
         }
 
         // Get all parent categories that have budgets OR have sub-category budgets
@@ -9210,14 +10161,14 @@
         var jPct = jTotal > 0 ? Math.min(Math.round(jPakai / jTotal * 100), 100) : 0;
         var sisaHariBln = Math.max(new Date(yr, mo2 + 1, 0).getDate() - now.getDate() + 1, 1);
         return h('div', null,
-          h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap' } },
-            h('div', null, h('h2', null, 'Anggaran')),
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-              h('div', { className: 'wf-bulan' },
+          h('div', { className: 'wf-txhd' },
+            h('h2', null, 'Anggaran'),
+            h('div', { className: 'wf-txhd-kanan' },
+              h('div', { className: 'wf-bulan kecil' },
                 h('button', { onClick: prevMo, 'aria-label': 'Bulan sebelumnya' }, h(Ic, { n: 'chevl' })),
                 h('span', null, MOS[vMo].slice(0, 3), ' ', vYr),
                 h('button', { onClick: nextMo, 'aria-label': 'Bulan berikutnya' }, h(Ic, { n: 'chevr' }))),
-              h('button', { className: 'bi', 'aria-label': 'Tambah anggaran', title: 'Tambah anggaran', onClick: oA, style: { width: 44, height: 44, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)', flexShrink: 0 } }, h(Ic, { n: 'plus' })))),
+              h('button', { className: 'bi wf-hd-tambah', 'aria-label': 'Tambah anggaran', title: 'Tambah anggaran', onClick: oA }, h(Ic, { n: 'plus' })))),
 
           jKat.length > 0 ? h('div', { className: 'wf-kartu', style: { cursor: 'default', marginBottom: 18, gap: 18 } },
             h('div', { className: 'wf-kartu-atas', style: { alignItems: 'center' } },
@@ -9244,218 +10195,133 @@
               h('div', { style: { borderLeft: '1px solid var(--brd)', borderRight: '1px solid var(--brd)' } }, h('div', { style: { fontSize: '.8rem', color: 'var(--t3)', fontWeight: 500, marginBottom: 3 } }, 'Terpakai'), h('div', { style: { fontWeight: 700, whiteSpace: 'nowrap' } }, fmtPendek(totalSpent))),
               h('div', null, h('div', { style: { fontSize: '.8rem', color: 'var(--t3)', fontWeight: 500, marginBottom: 3 } }, 'Sisa'), h('div', { style: { fontWeight: 700, whiteSpace: 'nowrap', color: totalBudget - totalSpent >= 0 ? 'var(--pos)' : 'var(--red)' } }, fmtPendek(totalBudget - totalSpent))))),
 
-          // Budget list grouped by parent category
-          activeBudgets.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '💰'), h('h3', null, 'Belum ada anggaran'), h('p', null, 'Klik "+ Tambah" untuk set budget per kategori'))) :
-            h('div', null,
-              budgetedParents.map(function (par) {
-                var subs = C.filter(function (c) { return c.parent_id === par.id });
-                var subBudgets = activeBudgets.filter(function (b) { return subs.some(function (s) { return s.id === b.category_id }) });
-                var directBudget = activeBudgets.find(function (b) { return b.category_id === par.id });
-                var subBudgetTotal = subBudgets.reduce(function (s, b) { return s + (Number(b.amount) || 0) }, 0);
-                var effectiveBudget = subBudgets.length > 0 ? subBudgetTotal : (directBudget ? Number(directBudget.amount) : 0);
-                // parSpent: use spentParent to avoid double-counting (all txns with category_id=par)
-                var parSpent = spentParent(par.id);
-                var parPct = effectiveBudget > 0 ? Math.min(Math.round((parSpent / effectiveBudget) * 100), 100) : 0;
-                var parCol = parPct >= 100 ? 'var(--red)' : parPct >= 80 ? 'var(--org)' : (par.color || 'var(--acc)');
-                var isExp = exp[par.id];
+          // Daftar anggaran: satu kartu, tiap baris diketuk untuk rincian; induk ber-sub dibuka-tutup
+          activeBudgets.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '💰'), h('h3', null, 'Belum ada anggaran'), h('p', null, 'Ketuk + untuk membuat anggaran per kategori.'))) :
+            h(F, null,
+              h('div', { className: 'wf-judul' }, h('h3', null, 'Per kategori'), h('span', { className: 'wf-judul-info' }, activeBudgets.length + ' anggaran')),
+              h('div', { className: 'cd wf-ang-daftar' },
+                budgetedParents.map(function (par) {
+                  var subs = C.filter(function (c) { return c.parent_id === par.id });
+                  var subBudgets = activeBudgets.filter(function (b) { return subs.some(function (s) { return s.id === b.category_id }) });
+                  var directBudget = activeBudgets.find(function (b) { return b.category_id === par.id });
+                  var subBudgetTotal = subBudgets.reduce(function (s, b) { return s + (Number(b.amount) || 0) }, 0);
+                  var effectiveBudget = subBudgets.length > 0 ? subBudgetTotal : (directBudget ? Number(directBudget.amount) : 0);
+                  // spentParent: semua transaksi berkategori induk ini, tanpa hitung ganda dengan sub
+                  var parSpent = spentParent(par.id);
+                  var catIds = [par.id].concat(subs.map(function (s) { return s.id }));
+                  function txPar() { return moTxns.filter(function (tx) { return tx.category_id === par.id || (tx.sub_category_id && catIds.indexOf(tx.sub_category_id) > -1) }) }
+                  if (subBudgets.length === 0) return barisAnggaran({ key: par.id, ikon: par.icon, nama: par.name, budget: effectiveBudget, spent: parSpent, jatahId: par.id, onClick: function () { bukaDetail(par, directBudget, effectiveBudget, parSpent, txPar()) } });
+                  var isExp = !!exp[par.id];
+                  var subTanpa = subs.filter(function (s) { return !activeBudgets.some(function (b) { return b.category_id === s.id }) });
+                  return h(F, { key: par.id },
+                    barisAnggaran({ key: 'induk', ikon: par.icon, nama: par.name, label: subBudgets.length + ' sub', budget: effectiveBudget, spent: parSpent, buka: isExp, onClick: function () { var n = Object.assign({}, exp); n[par.id] = !isExp; sExp(n) } }),
+                    isExp ? h('div', { className: 'wf-ang-subs' },
+                      directBudget ? barisAnggaran({ key: 'seluruh', sub: true, ikon: par.icon, nama: 'Seluruh ' + par.name, budget: Number(directBudget.amount), spent: parSpent, jatahId: par.id, onClick: function () { bukaDetail(par, directBudget, Number(directBudget.amount), parSpent, txPar()) } }) : null,
+                      subBudgets.map(function (bs) {
+                        var sub = fid(C, bs.category_id); if (!sub) return null; var sp = spent(sub.id);
+                        return barisAnggaran({ key: sub.id, sub: true, ikon: sub.icon || par.icon, nama: sub.name, budget: Number(bs.amount), spent: sp, jatahId: sub.id, onClick: function () { bukaDetail(sub, bs, Number(bs.amount), sp, moTxns.filter(function (tx) { return tx.sub_category_id === sub.id || tx.category_id === sub.id })) } });
+                      }),
+                      subTanpa.length > 0 ? h('button', { type: 'button', className: 'wf-ang-subtambah', onClick: function () { tambahUntuk(subTanpa[0].id, par.id) } }, h(Ic, { n: 'plus' }), 'Anggaran sub-kategori') : null) : null);
+                }))),
 
-                return h('div', {
-                  key: par.id, className: 'cd', style: { marginBottom: 10, padding: 0, overflow: 'hidden', cursor: 'pointer' }, onClick: function () {
-                    // Show budget detail with transactions
-                    var catIds = [par.id].concat(subs.map(function (s) { return s.id }));
-                    var txns = moTxns.filter(function (tx) { return tx.type === 'expense' && (tx.category_id === par.id || (tx.sub_category_id && catIds.indexOf(tx.sub_category_id) > -1)) });
-                    sDetB({ cat: par, budget: effectiveBudget, spent: parSpent, pct: parPct, txns: txns });
-                  }
-                },
-                  // Parent header — clickable to expand
-                  h('div', { style: { padding: '14px 16px', cursor: subs.length > 0 ? 'pointer' : 'default' }, onClick: function () { if (subs.length > 0) { var n = {}; for (var x in exp) n[x] = exp[x]; n[par.id] = !exp[par.id]; sExp(n) } } },
-                    h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 } },
-                      h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12 } }, h(Emo, { e: par.icon || '📋', s: 24 })),
-                      h('div', { style: { flex: 1 } },
-                        h('div', { style: { fontWeight: 700, fontSize: '.9rem', display: 'flex', alignItems: 'center', gap: 6 } }, par.name,
-                          subBudgets.length > 0 ? h('span', { style: { fontSize: '.65rem', background: 'var(--blubg)', color: 'var(--blu)', padding: '1px 5px', borderRadius: 4 } }, subBudgets.length + ' sub') : null,
-                          subs.length > 0 ? h('span', { style: { fontSize: .9, color: 'var(--t3)', marginLeft: 'auto' } }, (isExp ? '▲' : '▼')) : null),
-                        h('div', { style: { fontSize: '.72rem', color: 'var(--t3)', marginTop: 1 } },
-                          subBudgets.length > 0 ? 'Budget dari ' + subBudgets.length + ' sub-kategori' : 'Budget keseluruhan')),
-                      h('div', { style: { textAlign: 'right', flexShrink: 0 } },
-                        h('div', { style: { fontWeight: 700, color: parCol, fontSize: '.9rem' } }, parPct + '%'),
-                        h('div', { style: { fontSize: '.7rem', color: 'var(--t3)' } }, fmt(parSpent), ' / ', fmt(effectiveBudget)))),
-                    h('div', { style: { height: 6, background: 'var(--bgi)', borderRadius: 3, overflow: 'hidden' } },
-                      h('div', { style: { height: '100%', width: parPct + '%', background: parCol, borderRadius: 3, transition: 'width .5s' } })),
-                    directBudget && subBudgets.length === 0 ? barisJatah(par.id) : null,
-                    directBudget && subBudgets.length === 0 ?
-                      h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 8 } },
-                        h('button', { className: 'bi', onClick: function (e) { e.stopPropagation(); oE(directBudget) } }, h(Ic, { n: 'edit' })),
-                        h('button', { className: 'bi', style: { color: 'var(--red)' }, onClick: function (e) { e.stopPropagation(); del(directBudget) } }, h(Ic, { n: 'trash' }))) : null,
-                    subBudgets.length > 0 ? h('div', { style: { fontSize: '.72rem', color: 'var(--t3)', marginTop: 6, padding: '4px 8px', background: 'var(--bgi)', borderRadius: 6 } }, 'Total sub-budget: ', fmt(subBudgetTotal), ' · ', subBudgets.length, ' kategori') : null),
+          // Kategori pengeluaran yang belum punya anggaran
+          (function () {
+            var unbudAll = parents.filter(function (par) {
+              return !activeBudgets.some(function (b) { return b.category_id === par.id }) &&
+                !C.filter(function (c) { return c.parent_id === par.id }).some(function (sub) { return activeBudgets.some(function (b) { return b.category_id === sub.id }) });
+            });
+            if (unbudAll.length === 0) return null;
+            var unbudSpend = unbudAll.filter(function (par) { return spentParent(par.id) > 0 }).sort(function (a, b) { return spentParent(b.id) - spentParent(a.id) });
+            var unbudNone = unbudAll.filter(function (par) { return spentParent(par.id) === 0 });
+            return h(F, null,
+              unbudSpend.length > 0 ? h(F, null,
+                h('div', { className: 'wf-judul', style: { marginTop: 22 } }, h('h3', null, 'Belum dianggarkan'), h('span', { className: 'wf-judul-info' }, 'sudah ada pengeluaran')),
+                h('div', { className: 'cd', style: { padding: '4px 0', overflow: 'hidden' } },
+                  unbudSpend.map(function (par) {
+                    return h('button', { key: par.id, type: 'button', className: 'wf-baris wf-baris-btn', 'aria-label': 'Buat anggaran ' + par.name, onClick: function () { tambahUntuk(par.id, par.id) } },
+                      h('span', { className: 'wf-ikon', 'aria-hidden': 'true' }, h(Emo, { e: par.icon || '📋', s: 26 })),
+                      h('div', { className: 'wf-isi' }, h('b', null, par.name), h('small', null, fmt(spentParent(par.id)) + ' bulan ini')),
+                      h('span', { className: 'wf-ang-tambah' }, h(Ic, { n: 'plus' }), 'Anggaran'));
+                  }))) : null,
+              unbudNone.length > 0 ? h(F, null,
+                h('div', { className: 'wf-saring-lb', style: { margin: '20px 2px 10px' } }, 'Kategori lain tanpa anggaran'),
+                h('div', { className: 'wf-chipp-deret' }, unbudNone.map(function (par) {
+                  return h('button', { key: par.id, type: 'button', className: 'wf-chipp', 'aria-label': 'Buat anggaran ' + par.name, onClick: function () { tambahUntuk(par.id, par.id) } }, h(Emo, { e: par.icon || '📋', s: 17 }), par.name, h(Ic, { n: 'plus' }));
+                }))) : null);
+          })(),
 
-                  // Sub-category budgets (expanded)
-                  isExp ? h('div', { style: { borderTop: '1px solid var(--brd)' } },
-                    subs.map(function (sub) {
-                      var subB = activeBudgets.find(function (b) { return b.category_id === sub.id });
-                      var subSp = spent(sub.id);
-                      var subPct = subB && Number(subB.amount) > 0 ? Math.min(Math.round((subSp / Number(subB.amount)) * 100), 100) : 0;
-                      var subCol = subPct >= 100 ? 'var(--red)' : subPct >= 80 ? 'var(--org)' : (par.color || 'var(--acc)');
-                      return h('div', {
-                        key: sub.id, style: { padding: '10px 16px 10px 24px', borderBottom: '1px solid var(--brd)', cursor: subB ? 'pointer' : 'default' }, onClick: function (e) {
-                          e.stopPropagation(); if (!subB) return;
-                          var subTxns = moTxns.filter(function (tx) { return tx.type === 'expense' && (tx.sub_category_id === sub.id || tx.category_id === sub.id) });
-                          sDetB({ cat: sub, budget: Number(subB.amount), spent: subSp, pct: subPct, txns: subTxns });
-                        }
-                      },
-                        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: subB ? 6 : 0 } },
-                          h('span', { style: { flexShrink: 0, display: 'inline-flex' } }, sub.icon ? h(Emo, { e: sub.icon, s: 18 }) : '↳'),
-                          h('span', { style: { flex: 1, fontSize: '.84rem', fontWeight: 500 } }, sub.name),
-                          subB ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-                            h('span', { style: { fontSize: '.8rem', color: subCol, fontWeight: 700 } }, subPct + '%'),
-                            h('span', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, fmt(subSp), ' / ', fmt(Number(subB.amount))),
-                            h('button', { className: 'bi', onClick: function () { oE(subB) } }, h(Ic, { n: 'edit' })),
-                            h('button', { className: 'bi', style: { color: 'var(--red)' }, onClick: function () { del(subB) } }, h(Ic, { n: 'trash' }))) :
-                            h('button', { className: 'btn bs', style: { fontSize: '.72rem', padding: '2px 8px' }, onClick: function () { sF({ category_id: sub.id, amount: '', period: 'monthly' }); sMo({ m: 'add' }) } }, '+ Budget')),
-                        subB ? h('div', { style: { height: 4, background: 'var(--bgi)', borderRadius: 2, overflow: 'hidden' } },
-                          h('div', { style: { height: '100%', width: subPct + '%', background: subCol, borderRadius: 2 } })) : null,
-                        subB ? barisJatah(sub.id) : null)
-                    }),
-                    // Add sub-budget button
-                    h('div', { style: { padding: '8px 16px' } },
-                      h('button', {
-                        className: 'btn bs', style: { width: '100%', fontSize: '.78rem' }, onClick: function () {
-                          var availSubs = subs.filter(function (s) { return !B.some(function (b) { return b.category_id === s.id }) });
-                          sF({ category_id: availSubs.length ? availSubs[0].id : '', amount: '', period: 'monthly' }); sMo({ m: 'add' })
-                        }
-                      }, '+ Tambah Budget Sub-Kategori'))) : null)
-              }),
-
-              // Categories without budgets
-              (function () {
-                var unbudAll = parents.filter(function (par) {
-                  return !activeBudgets.some(function (b) { return b.category_id === par.id }) &&
-                    !C.filter(function (c) { return c.parent_id === par.id }).some(function (sub) { return activeBudgets.some(function (b) { return b.category_id === sub.id }) });
-                });
-                if (unbudAll.length === 0) return null;
-                var unbudSpend = unbudAll.filter(function (par) { return spentParent(par.id) > 0 });
-                var unbudNone = unbudAll.filter(function (par) { return spentParent(par.id) === 0 });
-                return h('div', { style: { marginTop: 8 } },
-                  unbudSpend.length > 0 ? h('div', { style: { marginBottom: 8 } },
-                    h('div', { style: { fontSize: '.75rem', color: 'var(--t3)', padding: '4px 0', marginBottom: 6, fontWeight: 600 } }, 'Pengeluaran tanpa budget:'),
-                    unbudSpend.map(function (par) {
-                      var sp = spentParent(par.id);
-                      return h('div', { key: par.id, className: 'cd', style: { marginBottom: 8, padding: '12px 14px', borderLeft: '3px solid var(--org)' } },
-                        h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
-                          h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12 } }, h(Emo, { e: par.icon || '📋', s: 24 })),
-                          h('div', { style: { flex: 1 } },
-                            h('div', { style: { fontWeight: 700, fontSize: '.88rem' } }, par.name),
-                            h('div', { style: { fontSize: '.72rem', color: 'var(--org)', fontWeight: 600, marginTop: 2 } }, fmt(sp), ' bulan ini · tidak dibudgetkan')),
-                          h('button', { className: 'btn bs', style: { fontSize: '.72rem', padding: '4px 10px', flexShrink: 0 }, onClick: function () { sF({ category_id: par.id, amount: '', period: 'monthly' }); sMo({ m: 'add' }) } }, '+ Budget')))
-                    })) : null,
-                  unbudNone.length > 0 ? h('div', null,
-                    h('div', { style: { fontSize: '.75rem', color: 'var(--t3)', padding: '4px 0', marginBottom: 6 } }, 'Belum punya budget:'),
-                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
-                      unbudNone.map(function (par) {
-                        return h('button', { key: par.id, className: 'btn bs', style: { fontSize: '.75rem', padding: '4px 10px' }, onClick: function () { sF({ category_id: par.id, amount: '', period: 'monthly' }); sMo({ m: 'add' }) } }, par.icon || '', ' ', par.name)
-                      }))) : null)
-              })()),
-
-          // Modal
-          h(Mod, { open: !!mo, onClose: function () { sMo(null) }, title: mo && mo.m === 'add' ? 'Tambah Anggaran' : 'Edit Anggaran', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
-            // === STEP 1 & 2: Two-step visual category picker ===
+          // Lembar tambah/ubah: hapus ada di sini, bukan di daftar
+          h(Mod, { open: !!mo, onClose: function () { sMo(null) }, title: mo && mo.m === 'add' ? 'Tambah anggaran' : 'Ubah anggaran', footer: h(F, null,
+              mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var b0 = mo.d; sMo(null); del(b0) } }, 'Hapus') : null,
+              h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Kategori'),
               !selPar ?
-                // STEP 1 — Grid of parent categories
-                h('div', null,
-                  h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 } },
-                    parents.map(function (par) {
-                      return h('button', {
-                        key: par.id, onClick: function () { sSelPar(par.id); ufb('category_id', par.id) },
-                        style: { padding: '12px 8px', border: '2px solid var(--brd)', borderRadius: 10, background: 'var(--bgc)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, transition: 'all .15s' }
-                      },
-                        h('div', { style: { width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 } }, h(Emo, { e: par.icon || '📋', s: 28 })),
-                        h('div', { style: { fontSize: '.72rem', fontWeight: 600, textAlign: 'center', color: 'var(--t1)', lineHeight: 1.2 } }, par.name),
-                        C.filter(function (c) { return c.parent_id === par.id }).length > 0 ?
-                          h('div', { style: { fontSize: '.62rem', color: 'var(--t3)' } }, C.filter(function (c) { return c.parent_id === par.id }).length, ' sub') : null)
-                    }))) :
-
-                // STEP 2 — Scope picker after parent selected
-                h('div', null,
-                  // Back + selected parent display
-                  h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 } },
-                    h('button', { className: 'btn bs', style: { padding: '4px 10px', fontSize: '.78rem' }, onClick: function () { sSelPar(null); ufb('category_id', '') } }, '← Ganti'),
-                    h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flex: 1, padding: '8px 12px', background: 'var(--bgi)', borderRadius: 8 } },
-                      h('div', { style: { width: 28, height: 28, borderRadius: 7, background: (fid(C, selPar) || {}).color || 'var(--acc)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 } }, (fid(C, selPar) || {}).icon || '📋'),
-                      h('span', { style: { fontWeight: 600, fontSize: '.88rem' } }, (fid(C, selPar) || {}).name))),
-                  // Option A: whole category
-                  h('div', {
-                    onClick: function () { ufb('category_id', selPar) },
-                    style: { padding: '10px 14px', borderRadius: 10, border: '2px solid ' + (f.category_id === selPar ? 'var(--acc)' : 'var(--brd)'), background: f.category_id === selPar ? 'var(--accbg)' : 'var(--bgc)', cursor: 'pointer', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 10 }
-                  },
-                    h('div', { style: { width: 18, height: 18, borderRadius: 9, border: '2px solid ' + (f.category_id === selPar ? 'var(--acc)' : 'var(--brd)'), background: f.category_id === selPar ? 'var(--acc)' : 'transparent', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
-                      f.category_id === selPar ? h('div', { style: { width: 8, height: 8, borderRadius: 4, background: '#fff' } }) : null),
-                    h('div', null,
-                      h('div', { style: { fontWeight: 600, fontSize: '.85rem' } }, '🏷 Seluruh kategori'),
-                      h('div', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, 'Budget mencakup semua pengeluaran ', ((fid(C, selPar) || {}).name || '')))),
-                  // Sub-categories (if any)
-                  C.filter(function (c) { return c.parent_id === selPar }).length > 0 ?
-                    h('div', null,
-                      h('div', { style: { fontSize: '.72rem', color: 'var(--t3)', marginBottom: 6, fontWeight: 600 } }, 'ATAU sub-kategori spesifik:'),
-                      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
-                        C.filter(function (c) { return c.parent_id === selPar }).map(function (sub) {
-                          var isSel = f.category_id === sub.id;
-                          return h('button', {
-                            key: sub.id, onClick: function () { ufb('category_id', sub.id) },
-                            style: { padding: '7px 12px', borderRadius: 8, border: '2px solid ' + (isSel ? 'var(--acc)' : 'var(--brd)'), background: isSel ? 'var(--accbg)' : 'var(--bgc)', cursor: 'pointer', fontSize: '.8rem', fontWeight: isSel ? 700 : 400, color: isSel ? 'var(--acc)' : 'var(--t1)', display: 'flex', alignItems: 'center', gap: 5, transition: 'all .15s' }
-                          },
-                            h(Emo, { e: sub.icon || '📋', s: 18 }),
-                            h('span', null, sub.name))
-                        }))) : null)),
-            h('div', { className: 'fg' }, h('label', null, 'Batas Budget (Rp)'), h(NumInput, { value: f.amount, onChange: function (v) { ufb('amount', v) } })),
+                // Langkah 1: pilih kategori induk
+                h('div', { className: 'wf-pilih-grid' },
+                  parents.map(function (par) {
+                    return h('button', { key: par.id, type: 'button', onClick: function () { sSelPar(par.id); ufb('category_id', par.id) } },
+                      h(Emo, { e: par.icon || '📋', s: 30 }), h('span', null, par.name));
+                  })) :
+                // Langkah 2: seluruh kategori atau satu sub-kategori
+                (function () {
+                  var parSel = fid(C, selPar) || {};
+                  var subsSel = C.filter(function (c) { return c.parent_id === selPar });
+                  return h('div', null,
+                    h('div', { className: 'wf-ang-pilihan' },
+                      h('span', { className: 'wf-ikon', 'aria-hidden': 'true' }, h(Emo, { e: parSel.icon || '📋', s: 24 })),
+                      h('b', null, parSel.name),
+                      h('button', { type: 'button', className: 'wf-saring-hapus', onClick: function () { sSelPar(null); ufb('category_id', '') } }, 'Ganti')),
+                    subsSel.length > 0 ? h(F, null,
+                      h('div', { className: 'wf-saring-lb' }, 'Berlaku untuk'),
+                      h('div', { className: 'wf-chipp-deret', role: 'group', 'aria-label': 'Cakupan anggaran' },
+                        h('button', { type: 'button', className: 'wf-chipp' + (f.category_id === selPar ? ' on' : ''), 'aria-pressed': f.category_id === selPar, onClick: function () { ufb('category_id', selPar) } }, 'Seluruh ' + parSel.name),
+                        subsSel.map(function (sub) {
+                          var on = f.category_id === sub.id;
+                          return h('button', { key: sub.id, type: 'button', className: 'wf-chipp' + (on ? ' on' : ''), 'aria-pressed': on, onClick: function () { ufb('category_id', sub.id) } }, h(Emo, { e: sub.icon || '📋', s: 17 }), sub.name);
+                        }))) : null);
+                })()),
+            h('div', { className: 'fg' }, h('label', null, 'Batas anggaran (Rp)'), h(NumInput, { value: f.amount, onChange: function (v) { ufb('amount', v) } })),
             h('div', { className: 'fg' }, h('label', null, 'Periode'), h('select', { className: 'fi', value: f.period, onChange: function (e) { ufb('period', e.target.value) } }, h('option', { value: 'monthly' }, 'Bulanan'), h('option', { value: 'weekly' }, 'Mingguan'))),
-            // Recurring toggle
             h('div', { className: 'fg' },
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: '10px 12px', background: 'var(--bgi)', borderRadius: 8 }, onClick: function () { ufb('is_recurring', !f.is_recurring) } },
-                h('div', { style: { width: 40, height: 22, borderRadius: 11, background: f.is_recurring ? 'var(--acc)' : 'var(--brd)', position: 'relative', transition: 'background .2s', flexShrink: 0 } },
-                  h('div', { style: { width: 16, height: 16, borderRadius: '50%', background: '#fff', position: 'absolute', top: 3, left: f.is_recurring ? 21 : 3, transition: 'left .2s' } })),
-                h('div', null,
-                  h('div', { style: { fontWeight: 600, fontSize: '.85rem' } }, f.is_recurring ? '🔄 Berlaku Selamanya' : '📅 Bulan Tertentu'),
-                  h('div', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, f.is_recurring ? 'Budget aktif setiap bulan otomatis' : 'Budget hanya aktif di bulan yang dipilih')))),
-            // Month/year picker (only when not recurring)
+              h('button', { type: 'button', className: 'wf-ang-ulang', 'aria-pressed': !!f.is_recurring, onClick: function () { ufb('is_recurring', !f.is_recurring) } },
+                h('span', { className: 'wf-ang-sakelar' + (f.is_recurring ? ' on' : ''), 'aria-hidden': 'true' }, h('span', null)),
+                h('span', null,
+                  h('b', null, f.is_recurring ? 'Berlaku setiap bulan' : 'Hanya bulan tertentu'),
+                  h('small', null, f.is_recurring ? 'Anggaran aktif otomatis tiap bulan' : 'Anggaran hanya aktif di bulan yang dipilih')))),
             !f.is_recurring ? h('div', { className: 'fr' },
               h('div', { className: 'fg' }, h('label', null, 'Bulan'), h('select', { className: 'fi', value: f.target_month, onChange: function (e) { ufb('target_month', Number(e.target.value)) } }, MOS.map(function (mn, i) { return h('option', { key: i, value: i + 1 }, mn) }))),
               h('div', { className: 'fg' }, h('label', null, 'Tahun'), h('input', { className: 'fi', type: 'number', value: f.target_year, onChange: function (e) { ufb('target_year', Number(e.target.value)) } }))) : null),
-          // Budget detail modal — shows transactions for selected budget
-          detB ? h(Mod, { open: !!detB, onClose: function () { sDetB(null) }, title: (detB.cat ? h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 10 } }, h(Emo, { e: detB.cat.icon || '📋', s: 28 }), detB.cat.name) : 'Anggaran'), footer: h('button', { className: 'btn bs', style: { width: '100%', justifyContent: 'center' }, onClick: function () { sDetB(null) } }, 'Tutup') },
-            // Compact summary row + progress bar
-            h('div', { style: { background: 'var(--bgi)', borderRadius: 8, padding: '8px 12px', marginBottom: 10 } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '.72rem', marginBottom: 6 } },
-                h('span', null, h('span', { style: { color: 'var(--t3)' } }, 'Budget '), h('b', null, fmt(detB.budget))),
-                h('span', null, h('span', { style: { color: 'var(--t3)' } }, 'Terpakai '), h('b', { style: { color: 'var(--red)' } }, fmt(detB.spent))),
-                h('span', null, h('span', { style: { color: 'var(--t3)' } }, 'Sisa '), h('b', { style: { color: detB.budget - detB.spent >= 0 ? 'var(--pos)' : 'var(--red)' } }, fmt(detB.budget - detB.spent)))),
-              h('div', { style: { height: 5, background: 'var(--brd)', borderRadius: 3, overflow: 'hidden' } },
-                h('div', { style: { height: '100%', width: Math.min(detB.pct, 100) + '%', background: detB.pct >= 100 ? 'var(--red)' : detB.pct >= 80 ? 'var(--org)' : 'var(--acc)', borderRadius: 3 } })),
-              h('div', { style: { textAlign: 'right', fontSize: '.68rem', color: 'var(--t3)', marginTop: 4 } }, detB.pct + '% terpakai')),
-          // Jatah hari ini: yang dicari orang sebelum memutuskan jadi jajan atau tidak
-          (function () {
-            var j = detB.cat ? jatahMap[detB.cat.id] : null; if (!j || j.pagu <= 0) return null;
-            var col = j.sisaHariIni <= 0 ? 'var(--red)' : j.pct >= 75 ? 'var(--org)' : 'var(--acc)';
-            return h('div', { style: { background: 'var(--bgi)', borderRadius: 8, padding: '10px 12px', marginBottom: 10 } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 } },
-                h('span', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, 'Sisa jatah hari ini'),
-                h('span', { style: { fontSize: '1.05rem', fontWeight: 800, color: col } }, j.sisaHariIni > 0 ? fmt(j.sisaHariIni) : 'habis')),
-              h('div', { style: { height: 5, background: 'var(--brd)', borderRadius: 3, overflow: 'hidden', marginBottom: 5 } },
-                h('div', { style: { height: '100%', width: j.pct + '%', background: col, borderRadius: 3 } })),
-              h('div', { style: { fontSize: '.68rem', color: 'var(--t3)' } },
-                'Jatah ', fmt(j.jatah), ' · terpakai ', fmt(j.pakaiHariIni), ' · sisa bulan ', fmt(j.sisaBulan), ' untuk ', j.sisaHari, ' hari'));
-          })(),
-            // Transaction list — immediately visible
-            h('div', { style: { fontSize: '.75rem', fontWeight: 600, color: 'var(--t3)', marginBottom: 6 } }, detB.txns.length + ' transaksi bulan ini'),
-            detB.txns.length === 0 ? h('div', { style: { textAlign: 'center', padding: '20px 0', color: 'var(--t3)', fontSize: '.82rem' } }, 'Belum ada transaksi di kategori ini') :
-              detB.txns.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0 }).map(function (tx, i) {
-                var subCat = tx.sub_category_id ? fid(C, tx.sub_category_id) : null;
-                return h('div', { key: tx.id || i, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: i < detB.txns.length - 1 ? '1px solid var(--brd)' : '' } },
-                  h('div', { style: { flex: 1 } },
-                    h('div', { style: { fontSize: '.82rem', fontWeight: 500 } }, tx.description || (subCat ? subCat.name : 'Tanpa keterangan')),
-                    h('div', { style: { fontSize: '.68rem', color: 'var(--t3)', marginTop: 1 } }, new Date(tx.date + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), subCat ? ' · ↳ ' + subCat.name : '')),
-                  h('div', { style: { fontWeight: 700, fontSize: '.85rem', color: 'var(--red)', flexShrink: 0 } }, '-', fmt(tx.amount)))
-              })) : null,
+
+          // Lembar rincian: ringkasan, jatah hari ini, transaksi; tombol Ubah membuka lembar ubah
+          detB ? h(Mod, { open: !!detB, onClose: function () { sDetB(null) }, title: (detB.cat ? h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 10 } }, h(Emo, { e: detB.cat.icon || '📋', s: 28 }), detB.cat.name) : 'Anggaran'), footer: h(F, null,
+              detB.b ? h('button', { className: 'btn bs', onClick: function () { var b0 = detB.b; sDetB(null); oE(b0) } }, 'Ubah anggaran') : null,
+              h('button', { className: 'btn bp', onClick: function () { sDetB(null) } }, 'Tutup')) },
+            (function () {
+              var sisa = detB.budget - detB.spent, col = warnaPct(detB.pct);
+              var j = detB.cat ? jatahMap[detB.cat.id] : null; if (j && !(j.pagu > 0)) j = null;
+              var jCol = j && j.sisaHariIni <= 0 ? 'var(--red)' : 'var(--acc)';
+              var txs = detB.txns.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0 });
+              return h(F, null,
+                h('div', { className: 'wf-ang-rinci' },
+                  h('div', null, h('small', null, 'Anggaran'), h('b', null, fmtPendek(detB.budget))),
+                  h('div', null, h('small', null, 'Terpakai'), h('b', null, fmtPendek(detB.spent))),
+                  h('div', null, h('small', null, sisa < 0 ? 'Lewat' : 'Sisa'), h('b', { style: { color: sisa < 0 ? 'var(--red)' : 'var(--pos)' } }, fmtPendek(Math.abs(sisa))))),
+                h('div', { className: 'wf-bar', style: { margin: '14px 0 6px' } }, h('div', { style: { width: Math.min(detB.pct, 100) + '%', background: col } })),
+                h('div', { style: { textAlign: 'right', fontSize: '.84rem', fontWeight: 600, color: col, marginBottom: 14 } }, detB.pct + '% terpakai'),
+                j ? h('div', { className: 'wf-ang-jatah' },
+                  h('div', null, h('span', null, 'Jatah hari ini'), h('b', { style: { color: jCol } }, j.sisaHariIni > 0 ? 'Masih ' + fmt(j.sisaHariIni) : 'Habis')),
+                  h('p', null, 'Jatah ', fmt(j.jatah), ', terpakai ', fmt(j.pakaiHariIni), '. Sisa bulan ini ', fmt(j.sisaBulan), ' untuk ', j.sisaHari, ' hari.')) : null,
+                h('div', { className: 'wf-saring-lb' }, txs.length + ' transaksi bulan ini'),
+                txs.length === 0 ? h('p', { className: 'wf-saring-kosong' }, 'Belum ada transaksi di kategori ini') :
+                  h('div', { className: 'wf-ang-tx' }, txs.map(function (tx, i) {
+                    var subCat = tx.sub_category_id ? fid(C, tx.sub_category_id) : null;
+                    return h('div', { key: tx.id || i, className: 'wf-baris' },
+                      h('div', { className: 'wf-isi' },
+                        h('b', null, tx.description || (subCat ? subCat.name : 'Tanpa keterangan')),
+                        h('small', null, tglLokal(tx.date).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }), subCat ? ', ' + subCat.name : '')),
+                      h('div', { className: 'wf-nilai' }, h('b', null, '-Rp', fmtAngka(tx.amount))));
+                  })));
+            })()) : null,
           cfE)
       }
 
