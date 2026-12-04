@@ -2439,7 +2439,100 @@
       padding: 8px 14px
     }
 
-        /* Penanda posisi kartu geser */
+        /* Bagian lipat: "Sudah lunas   2 hutang  >" */
+    .wf-lipat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 10px 2px;
+      margin-bottom: 6px;
+      font: inherit;
+      color: var(--t2);
+      cursor: pointer;
+      text-align: left
+    }
+
+    .wf-lipat>span:first-child {
+      flex: 1;
+      font-size: 1.13rem;
+      font-weight: 600
+    }
+
+    .wf-lipat svg {
+      width: 18px;
+      height: 18px
+    }
+
+    /* Baris reminder: isi yang bisa diketuk + tombol Bayar */
+    .wf-rem-isi {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0;
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer
+    }
+
+    .wf-bayar {
+      flex-shrink: 0;
+      padding: 8px 14px !important;
+      font-size: .85rem !important
+    }
+
+    /* Kategori: judul yang bisa diketuk + chip sub-kategori */
+    .wf-kat-judul {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      padding: 2px 0;
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer
+    }
+
+    .wf-kat-judul b {
+      font-size: 1rem;
+      font-weight: 600
+    }
+
+    .wf-kat-judul small {
+      font-size: .82rem;
+      color: var(--t3)
+    }
+
+    .wf-kat-sub {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    .wf-kat-sub button {
+      padding: 6px 11px;
+      border: none;
+      border-radius: 999px;
+      background: var(--bgi);
+      color: var(--t2);
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer
+    }
+
+    /* Penanda posisi kartu geser */
     .wf-titik {
       display: flex;
       justify-content: center;
@@ -3377,6 +3470,22 @@
         if (sel === 0) return 'Hari ini';
         if (sel === 1) return 'Kemarin';
         return x.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      }
+      /* Dompet diurutkan dari yang paling sering dipakai bertransaksi: hitungan
+         90 hari terakhir dulu (kebiasaan sekarang), lalu sepanjang waktu, lalu
+         urutan dibuat. Dipakai sekali di App sehingga berlaku di semua tempat:
+         kartu Dompet dan pilihan dompet di setiap formulir. */
+      function urutDompet(W, T) {
+        if (!W || W.length < 2) return W || [];
+        var batas = Date.now() - 90 * 864e5, baru = {}, semua = {};
+        (T || []).forEach(function (t) {
+          var id = t.wallet_id; if (!id) return;
+          semua[id] = (semua[id] || 0) + 1;
+          if (t.date && new Date(t.date).getTime() >= batas) baru[id] = (baru[id] || 0) + 1;
+        });
+        return W.map(function (w, i) { return { w: w, i: i } }).sort(function (a, b) {
+          return ((baru[b.w.id] || 0) - (baru[a.w.id] || 0)) || ((semua[b.w.id] || 0) - (semua[a.w.id] || 0)) || (a.i - b.i);
+        }).map(function (x) { return x.w });
       }
       function namaPanggil(u) {
         var dpn = String((u && u.email) || '').split('@')[0].split(/[._\-+0-9]/).filter(Boolean)[0] || '';
@@ -5094,7 +5203,8 @@
                 h('span', { className: 'sk', style: { width: 30, height: 7, borderRadius: 3 } }))
             })));
 
-        var cx = { W: W, T: T, C: C, B: B, I: I, D: D, DP: DP, G: G, R: R, rW: rW, rT: rT, rC: rC, rB: rB, rI: rI, rD: rD, rDP: rDP, rG: rG, rR: rR };
+        var Wurut = urutDompet(W, T);
+        var cx = { W: Wurut, T: T, C: C, B: B, I: I, D: D, DP: DP, G: G, R: R, rW: rW, rT: rT, rC: rC, rB: rB, rI: rI, rD: rD, rDP: rDP, rG: rG, rR: rR };
         // Notifikasi pengingat: tagihan/cicilan yang terlambat atau jatuh tempo ≤7 hari
         var _ntoday = new Date(); _ntoday.setHours(0, 0, 0, 0);
         function _ndays(ds) { if (!ds) return null; var d = new Date(ds); d.setHours(0, 0, 0, 0); return Math.round((d - _ntoday) / 86400000); }
@@ -5158,8 +5268,8 @@
                   : (pendCount + ' transaksi menunggu dikirim...')),
               (online && pendCount > 0) ? h('button', { className: 'btn bs', style: { fontSize: '.7rem', padding: '2px 8px' }, onClick: function () { syncOutbox(function (s, left) { sPendCount(left); if (s > 0) { t('✅ ' + s + ' transaksi terkirim'); rT(); rW() } }) } }, 'Kirim') : null) : null,
             pg === 'dashboard' ? h(Dash, Object.assign({}, cx, { dashCards: dashCards, sDash: sDash, user: user, go: go, bukaAi: bukaAi, bukaTransfer: function () { sTf(true) }, notifCount: notifCount, bukaNotif: function () { sNotifOpen(true) } })) : null, pg === 'transactions' ? h(TxnsP, Object.assign({}, cx, { txnWalletRef: txnWalletRef })) : null, pg === 'budgets' ? h(BudgP, Object.assign({}, cx, { go: go })) : null, pg === 'wallets' ? h(WalletsP, Object.assign({}, cx, { openTxns: openWalletTxns, bukaAi: bukaAi })) : null, pg === 'goals' ? h(GoalsP, cx) : null, pg === 'debts' ? h(DebtP, cx) : null, pg === 'reminders' ? h(ReminderP, Object.assign({}, cx, { go: go })) : null, pg === 'ai' ? h(AiP, Object.assign({}, cx, { aksiAwal: aiAksi, habisAksi: function () { sAiAksi(null) } })) : null, pg === 'investments' ? h(InvP, cx) : null, pg === 'categories' ? h(CatsP, cx) : null, pg === 'settings' ? h(SettingsP, Object.assign({}, cx, { theme: theme, sTh: sTh, user: user, bnav: bnav, sBnav: sBnav, dashCards: dashCards, sDash: sDash })) : null)),
-          tfOpen ? h(TransferMod, { W: W, rW: rW, rT: rT, onClose: function () { sTf(false) } }) : null,
-          fabOpen ? h(QuickTxn, { W: W, C: C, rT: rT, rW: rW, onClose: function () { sFab(false) } }) : null,
+          tfOpen ? h(TransferMod, { W: Wurut, rW: rW, rT: rT, onClose: function () { sTf(false) } }) : null,
+          fabOpen ? h(QuickTxn, { W: Wurut, C: C, rT: rT, rW: rW, onClose: function () { sFab(false) } }) : null,
           showWN ? h(WhatsNewModal, { onClose: closeWN, onShowAll: openAll }) : null,
           showAll ? h(AllChangelogModal, { onClose: function () { sShowAll(false) } }) : null,
           // Biometric offer — shown once after fresh login
@@ -5467,7 +5577,7 @@
           return{name:d.name,paid:total>0?Math.round(((total-rem)/total)*100):0,rem:rem};
         }).sort(function(a,b){return b.rem-a.rem}).slice(0,3);
 
-        var topW = W.slice().sort(function(a,b){return(Number(b.balance)||0)-(Number(a.balance)||0)}).slice(0,5);
+        var topW = W.slice(0,5); // W sudah urut dari yang paling sering dipakai
         var rec = T.filter(function(t){return t.type!=='transfer_in'}).slice(0,5);
 
         // --- card renderers ---
@@ -6318,7 +6428,10 @@
                 h('div', { style: { fontWeight: 700, fontSize: '1rem', whiteSpace: 'nowrap' } }, fmtPendek(totalAssets + totalLiab))))),
 
           W.length === 0 ? null :
-            WGROUPS.filter(function (g) { return grouped[g.id] }).map(function (g) {
+            /* Urutan grup mengikuti dompet yang paling sering dipakai (W sudah
+               terurut), bukan urutan tetap WGROUPS. */
+            W.map(function (w) { return w.group_type || 'others' }).filter(function (gid, i, arr) { return arr.indexOf(gid) === i })
+              .map(function (gid) { return WGROUPS.find(function (g) { return g.id === gid }) || { id: gid, lb: 'Lainnya' } }).map(function (g) {
               return h('div', { key: g.id, style: { marginBottom: 18 } },
                 h('div', { className: 'wf-judul' },
                   h('h3', null, g.lb),
@@ -6331,11 +6444,10 @@
                         h('span', { className: 'wf-ikon', 'aria-hidden': 'true', style: { background: warnaRgba(w.color, .14), color: w.color || 'var(--acc)' } }, h(Ic, { n: w.group_type === 'card' ? 'card' : 'wallet' })),
                         h('span', { style: { fontSize: '1rem', fontWeight: 600, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, w.name),
                         h('span', { style: { fontWeight: 700, fontSize: '1rem', color: bal >= 0 ? 'var(--t1)' : 'var(--red)', flexShrink: 0 } }, sembunyi ? 'Rp ••••' : fmt(bal))),
-                      h('button', { className: 'bi', style: { marginLeft: 2 }, onClick: function () { oE(w) }, title: 'Ubah', 'aria-label': 'Ubah ' + w.name }, h(Ic, { n: 'edit' })),
-                      h('button', { className: 'bi', style: { color: 'var(--red)' }, onClick: function () { del(w) }, title: 'Hapus', 'aria-label': 'Hapus ' + w.name }, h(Ic, { n: 'trash' })))
+                      h('button', { className: 'bi', style: { marginLeft: 2, color: 'var(--t3)' }, onClick: function () { oE(w) }, title: 'Ubah', 'aria-label': 'Ubah ' + w.name }, h(Ic, { n: 'edit' })))
                   })))
             }),
-          h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Tambah Dompet' : 'Edit Dompet', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
+          h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Tambah dompet' : 'Ubah dompet', footer: h(F, null, mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var w = mo.d; sM(null); del(w) } }, 'Hapus') : null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Grup'), h('select', { className: 'fi', value: f.group_type, onChange: function (e) { uf(f, 'group_type', e.target.value, sF) } }, WGROUPS.map(function (g) { return h('option', { key: g.id, value: g.id }, g.ico, ' ', g.lb) }))),
             h('div', { className: 'fg' }, h('label', null, 'Nama'), h('input', { className: 'fi', value: f.name, onChange: function (e) { uf(f, 'name', e.target.value, sF) } })),
             h('div', { className: 'fg' }, h('label', null, 'Saldo (Rp)'), h(NumInput, { value: f.balance, onChange: function (v) { uf(f, 'balance', v, sF) } })),
@@ -6767,6 +6879,7 @@
         var W = p.W, C = p.C || [], D = p.D, DP = p.DP, rD = p.rD, rDP = p.rDP, rW = p.rW, rT = p.rT;
         var t = useContext(TCtx); var _cf = useCf(), cf = _cf[0], cfE = _cf[1];
         var _tab = useState('hutang'), tab = _tab[0], sTab = _tab[1];
+        var _lb = useState(false), lunasBuka = _lb[0], sLunasBuka = _lb[1]; // daftar yang sudah lunas, tertutup bawaannya
         var _mo = useState(null), mo = _mo[0], sMo = _mo[1];
         var _pMo = useState(null), pMo = _pMo[0], sPMo = _pMo[1];
         var _tip = useState(function() { try { return !localStorage.getItem('wf_debt_tip_closed') } catch(e) { return true } }), showTip = _tip[0], sShowTip = _tip[1];
@@ -6893,6 +7006,8 @@
         var hutang = D.filter(function (d) { return d.type === 'hutang' });
         var piutang = D.filter(function (d) { return d.type === 'piutang' });
         var shown = tab === 'hutang' ? hutang : piutang;
+        var shownAktif = shown.filter(function (d) { return d.status !== 'paid' });
+        var shownLunas = shown.filter(function (d) { return d.status === 'paid' });
         var totalHutang = hutang.filter(function (d) { return d.status !== 'paid' }).reduce(function (s, d) { return s + (Number(d.remaining_amount) || 0) }, 0);
         var totalPiutang = piutang.filter(function (d) { return d.status !== 'paid' }).reduce(function (s, d) { return s + (Number(d.remaining_amount) || 0) }, 0);
         var monthlyTotal = hutang.filter(function (d) { return d.status === 'active' }).reduce(function (s, d) { return s + (Number(d.monthly_payment) || 0) }, 0);
@@ -6905,12 +7020,12 @@
         }
 
         return h('div', null,
-          h('div', { className: 'pg-hd' }, h('div', null, h('h2', null, 'Hutang & Piutang')), h('button', { className: 'btn bp', onClick: openAdd }, h(Ic, { n: 'plus' }), ' Tambah')),
+          h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap' } }, h('div', null, h('h2', null, 'Hutang & Piutang')), h('button', { className: 'bi', 'aria-label': 'Tambah', title: 'Tambah', onClick: openAdd, style: { width: 44, height: 44, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)', flexShrink: 0 } }, h(Ic, { n: 'plus' }))),
 
           // Tips banner
-          showTip ? h('div', { style: { marginBottom: 14, padding: '14px 16px', borderRadius: 12, background: 'var(--blubg)', border: '1px solid rgba(59,130,246,.25)', position: 'relative' } },
-            h('button', { onClick: closeTip, style: { position: 'absolute', top: 10, right: 10, border: 'none', background: 'none', color: 'var(--t3)', fontSize: '1.1rem', cursor: 'pointer', lineHeight: 1, padding: '2px 6px' } }, '×'),
-            h('div', { style: { fontWeight: 700, fontSize: '.85rem', color: 'var(--blu)', marginBottom: 10 } }, 'Kapan pakai Hutang vs Dompet?'),
+          showTip ? h('div', { className: 'cd', style: { marginBottom: 18, padding: '16px 18px', position: 'relative' } },
+            h('button', { className: 'bi', 'aria-label': 'Tutup tips', onClick: closeTip, style: { position: 'absolute', top: 8, right: 8 } }, h(Ic, { n: 'x' })),
+            h('div', { style: { fontWeight: 700, fontSize: '1rem', color: 'var(--t1)', marginBottom: 12, paddingRight: 28 } }, 'Kapan pakai Hutang vs Dompet?'),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
               h('div', { style: { display: 'flex', gap: 10, fontSize: '.8rem' } },
                 h('div', { style: { fontSize: '1rem', flexShrink: 0 } }, '💳'),
@@ -6947,8 +7062,8 @@
             h('button', { className: 'tab' + (tab === 'piutang' ? ' act' : ''), onClick: function () { sTab('piutang') } }, 'Piutang (', piutang.filter(function (d) { return d.status !== 'paid' }).length, ')')),
 
           // Debt list
-          shown.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, tab === 'hutang' ? '💳' : '💰'), h('h3', null, 'Belum ada ' + tab))) :
-            shown.map(function (d) {
+          shownAktif.length === 0 ? h('div', { className: 'cd', style: { marginBottom: 18 } }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, tab === 'hutang' ? '💳' : '💰'), h('h3', null, shown.length ? 'Semua ' + tab + ' sudah lunas' : 'Belum ada ' + tab))) :
+            shownAktif.map(function (d) {
               var pct = paidPct(d); var isPaid = d.status === 'paid'; var isOver = d.due_date && new Date(d.due_date) < new Date() && !isPaid;
               var payments = getPayments(d.id);
               return h('div', { key: d.id, className: 'cd', style: { marginBottom: 10, opacity: isPaid ? .7 : 1 } },
@@ -6956,21 +7071,20 @@
                 h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 12 } },
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 } },
-                      h('span', { style: { fontSize: '.75rem', background: isPaid ? 'var(--accbg)' : 'var(--blubg)', color: isPaid ? 'var(--acc)' : 'var(--blu)', padding: '2px 8px', borderRadius: 10, fontWeight: 600 } }, isPaid ? '✅ Lunas' : 'Active'),
+                      h('span', { style: { fontSize: '.78rem', background: isPaid ? 'var(--posbg)' : isOver ? 'var(--redbg)' : 'var(--accbg)', color: isPaid ? 'var(--pos)' : isOver ? 'var(--red)' : 'var(--acc)', padding: '3px 10px', borderRadius: 999, fontWeight: 600 } }, isPaid ? 'Lunas' : isOver ? 'Lewat tempo' : 'Berjalan'),
                       h('span', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, CATS[d.category] || d.category)),
                     h('div', { style: { fontSize: '1rem', fontWeight: 700 } }, d.name),
                     d.description ? h('div', { style: { fontSize: '.78rem', color: 'var(--t3)', marginTop: 2 } }, d.description) : null),
                   h('div', { style: { display: 'flex', gap: 4 } },
                     !isPaid ? h('button', { className: 'btn bp', style: { fontSize: '.78rem', padding: '5px 10px' }, onClick: function () { openPay(d) } }, d.type === 'piutang' ? 'Terima' : 'Bayar') : null,
-                    h('button', { className: 'bi', onClick: function () { openEdit(d) } }, h(Ic, { n: 'edit' })),
-                    h('button', { className: 'bi', style: { color: 'var(--red)' }, onClick: function () { delDebt(d) } }, h(Ic, { n: 'trash' })))),
+                    h('button', { className: 'bi', 'aria-label': 'Ubah ' + d.name, title: 'Ubah', style: { color: 'var(--t3)' }, onClick: function () { openEdit(d) } }, h(Ic, { n: 'edit' })))),
                 // Progress bar
                 h('div', { style: { marginBottom: 10 } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '.75rem', marginBottom: 4 } },
                     h('span', { style: { color: 'var(--t3)' } }, 'Sisa: ', h('span', { style: { fontWeight: 700, color: isPaid ? 'var(--pos)' : 'var(--red)' } }, fmt(d.remaining_amount))),
                     h('span', { style: { color: 'var(--t3)' } }, 'Lunas ', pct, '%', ' dari ', fmt(d.total_amount))),
                   h('div', { style: { height: 8, background: 'var(--bgi)', borderRadius: 4, overflow: 'hidden' } },
-                    h('div', { style: { height: '100%', width: pct + '%', background: isPaid ? 'var(--acc)' : 'var(--blu)', borderRadius: 4, transition: 'width .5s' } }))),
+                    h('div', { style: { height: '100%', width: pct + '%', background: isPaid ? 'var(--pos)' : 'var(--acc)', borderRadius: 4, transition: 'width .5s' } }))),
                 // Info row
                 h('div', { style: { display: 'flex', gap: 16, fontSize: '.75rem', color: 'var(--t3)', flexWrap: 'wrap', marginBottom: payments.length ? 10 : 0 } },
                   d.monthly_payment ? h('span', null, '📅 ', fmt(d.monthly_payment), '/bln') : null,
@@ -6989,12 +7103,26 @@
                     return h('div', { key: pay.id, style: { display: 'flex', justifyContent: 'space-between', fontSize: '.78rem', padding: '4px 0', borderBottom: i < payments.length - 1 ? '1px solid var(--brd)' : '' } },
                       h('span', { style: { color: 'var(--t3)' } }, new Date(pay.paid_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })),
                       pay.notes ? h('span', { style: { flex: 1, marginLeft: 8, color: 'var(--t2)' } }, pay.notes) : null,
-                      h('span', { style: { fontWeight: 600, color: 'var(--acc)' } }, fmt(pay.amount)))
+                      h('span', { style: { fontWeight: 600, color: 'var(--pos)' } }, fmt(pay.amount)))
                   })) : null)
             }),
 
+          // Yang sudah lunas dipisah ke bawah, terlipat, supaya daftar utama hanya yang masih berjalan
+          shownLunas.length > 0 ? h('section', { style: { marginTop: 8 } },
+            h('button', { className: 'wf-lipat', 'aria-expanded': lunasBuka, onClick: function () { sLunasBuka(!lunasBuka) } },
+              h('span', null, 'Sudah lunas'),
+              h('span', { className: 'wf-judul-info' }, shownLunas.length + ' ' + tab),
+              h(Ic, { n: lunasBuka ? 'chevd' : 'chevr' })),
+            lunasBuka ? h('div', { className: 'cd', style: { padding: '4px 12px 4px 16px' } },
+              shownLunas.map(function (d) {
+                return h('div', { key: d.id, className: 'wf-rbar' },
+                  h('span', { className: 'wf-ikon kecil masuk', 'aria-hidden': 'true', style: { fontSize: 18, fontWeight: 800 } }, '✓'),
+                  h('div', { className: 'wf-isi' }, h('b', null, d.name), h('small', null, (CATS[d.category] || 'Lainnya'), ', ', fmt(d.total_amount))),
+                  h('button', { className: 'bi', 'aria-label': 'Ubah ' + d.name, title: 'Ubah', style: { color: 'var(--t3)' }, onClick: function () { openEdit(d) } }, h(Ic, { n: 'edit' })));
+              })) : null) : null,
+
           // Add/Edit modal
-          h(Mod, { open: !!mo, onClose: function () { sMo(null) }, title: mo && mo.m === 'add' ? 'Tambah ' + tab : 'Edit', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: saveDebt }, 'Simpan')) },
+          h(Mod, { open: !!mo, onClose: function () { sMo(null) }, title: mo && mo.m === 'add' ? 'Tambah ' + tab : 'Ubah ' + (mo && mo.d ? mo.d.type : tab), footer: h(F, null, mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var d = mo.d; sMo(null); delDebt(d) } }, 'Hapus') : null, h('button', { className: 'btn bs', onClick: function () { sMo(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: saveDebt }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Tipe'), h('div', { className: 'tabs' }, h('button', { className: 'tab' + (f.type === 'hutang' ? ' act' : ''), onClick: function () { ufx('type', 'hutang') } }, 'Hutang'), h('button', { className: 'tab' + (f.type === 'piutang' ? ' act' : ''), onClick: function () { ufx('type', 'piutang') } }, 'Piutang'))),
             h('div', { className: 'fr' }, h('div', { className: 'fg' }, h('label', null, 'Nama'), h('input', { className: 'fi', placeholder: 'cth: KPR BCA, Pinjaman ke Budi...', value: f.name, onChange: function (e) { ufx('name', e.target.value) } })), h('div', { className: 'fg' }, h('label', null, 'Kategori'), h('select', { className: 'fi', value: f.category, onChange: function (e) { ufx('category', e.target.value) } }, Object.keys(CATS).map(function (k) { return h('option', { key: k, value: k }, CATS[k]) })))),
             h('div', { className: 'fg' }, h('label', null, 'Deskripsi'), h('input', { className: 'fi', placeholder: 'Keterangan (opsional)', value: f.description, onChange: function (e) { ufx('description', e.target.value) } })),
@@ -7165,40 +7293,48 @@
         }
 
         var relC = C.filter(function (c) { return c.type === 'expense' && !c.parent_id; });
+        /* Tampilan baru: dikelompokkan menurut kapan harus dibayar. Ketuk baris
+           untuk mengubah (hapus ada di dalam jendela ubah); tombol Bayar di kanan. */
+        var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        var nanti = all.filter(function (x) { var d = daysUntil(x.due); return d === null || d > 7; });
+        var overdueTotal = overdue.reduce(function (s2, x) { return s2 + x.amount; }, 0);
+        function barisReminder(item) {
+          var days = daysUntil(item.due), u = urg(days), isDebt = item.src === 'debt';
+          var cat = item.category_id ? fid(C, item.category_id) : null;
+          var tg = item.due ? tglLokal(item.due) : null;
+          var gayaTgl = days !== null && days <= 0 ? { background: 'var(--redbg)', color: 'var(--red)' } : (days !== null && days <= 3 ? { background: 'rgba(194,65,12,.1)', color: 'var(--org)' } : null);
+          var ket = [u.lb, isDebt ? 'cicilan hutang' : (RECUR[item.recurrence] || 'Sekali').toLowerCase()].concat(cat ? [cat.name] : []).join(', ');
+          return h('div', { key: item.key, className: 'wf-rbar' },
+            h('button', { className: 'wf-rem-isi', 'aria-label': (isDebt ? 'Buka hutang ' : 'Ubah ') + item.name, onClick: function () { if (isDebt) go('debts'); else oE(item.raw); } },
+              h('span', { className: 'wf-tgl', style: gayaTgl }, tg ? h(F, null, h('b', null, tg.getDate()), h('small', { style: gayaTgl ? { color: 'inherit' } : null }, BLN[tg.getMonth()])) : h('b', null, '-')),
+              h('div', { className: 'wf-isi' }, h('b', null, item.name),
+                h('small', null, h('span', { style: { color: 'var(--t1)', fontWeight: 600 } }, fmt(item.amount)), ', ', h('span', { style: { color: u.c } }, ket)))),
+            isDebt
+              ? h('button', { className: 'btn bs wf-bayar', onClick: function () { go('debts'); } }, 'Kelola')
+              : h('button', { className: 'btn bp wf-bayar', onClick: function () { openPaid(item); } }, 'Bayar'));
+        }
+        function seksi(judul, daftar, info) {
+          if (!daftar.length) return null;
+          return h('section', { style: { marginBottom: 22 } },
+            h('div', { className: 'wf-judul' }, h('h3', null, judul), h('span', { className: 'wf-judul-info' }, info)),
+            h('div', { className: 'cd', style: { padding: '4px 14px 4px 16px' } }, daftar.map(barisReminder)));
+        }
         return h('div', null,
-          h('div', { className: 'pg-hd' }, h('div', null, h('h2', null, 'Reminder'), h('p', null, 'Tagihan, cicilan & apa pun yang harus dibayar')), h('button', { className: 'btn bp', onClick: oA }, h(Ic, { n: 'plus' }), ' Tambah')),
-          h('div', { className: 'cd', style: { marginBottom: 16, padding: 0, display: 'flex', overflow: 'hidden' } },
-            h('div', { style: { flex: 1, padding: '12px 8px', textAlign: 'center' } },
-              h('div', { style: { fontSize: '1.4rem', fontWeight: 800, color: 'var(--red)', lineHeight: 1.1 } }, overdue.length),
-              h('div', { style: { fontSize: '.7rem', color: 'var(--t3)', marginTop: 3 } }, 'Terlambat')),
-            h('div', { style: { flex: 1, padding: '12px 8px', textAlign: 'center', borderLeft: '1px solid var(--brd)', borderRight: '1px solid var(--brd)' } },
-              h('div', { style: { fontSize: '1.4rem', fontWeight: 800, color: 'var(--org)', lineHeight: 1.1 } }, week.length),
-              h('div', { style: { fontSize: '.7rem', color: 'var(--t3)', marginTop: 3 } }, 'Minggu ini'),
-              weekTotal > 0 ? h('div', { style: { fontSize: '.68rem', color: 'var(--org)', fontWeight: 600, marginTop: 1 } }, fmt(weekTotal)) : null),
-            h('div', { style: { flex: 1, padding: '12px 8px', textAlign: 'center' } },
-              h('div', { style: { fontSize: '1.4rem', fontWeight: 800, color: 'var(--blu)', lineHeight: 1.1 } }, all.length),
-              h('div', { style: { fontSize: '.7rem', color: 'var(--t3)', marginTop: 3 } }, 'Aktif'))),
-          all.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '🔔'), h('h3', null, 'Belum ada reminder'), h('p', null, 'Tambah tagihan/cicilan yang harus dibayar'))) :
-            all.map(function (item) {
-              var days = daysUntil(item.due), u = urg(days), isDebt = item.src === 'debt';
-              var cat = item.category_id ? fid(C, item.category_id) : null;
-              return h('div', { key: item.key, className: 'cd', style: { marginBottom: 10, padding: '14px 16px', borderLeft: '4px solid ' + u.c } },
-                h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 10 } },
-                  h('div', { style: { flex: 1, minWidth: 0 } },
-                    h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 3 } },
-                      h('span', { style: { fontWeight: 700, fontSize: '.95rem' } }, item.name),
-                      isDebt ? h('span', { style: { fontSize: '.65rem', background: 'var(--blubg)', color: 'var(--blu)', padding: '1px 7px', borderRadius: 8, fontWeight: 600 } }, 'dari Hutang') : h('span', { style: { fontSize: '.65rem', background: 'var(--bgi)', color: 'var(--t3)', padding: '1px 7px', borderRadius: 8 } }, RECUR[item.recurrence] || 'Sekali')),
-                    h('div', { style: { fontSize: '.72rem', color: u.c, fontWeight: 600 } }, u.lb, ' · ', fdate(item.due), cat ? ' · ' + (cat.icon || '') + ' ' + cat.name : '')),
-                  h('div', { style: { textAlign: 'right', flexShrink: 0, fontWeight: 700, fontSize: '.95rem' } }, fmt(item.amount))),
-                h('div', { style: { display: 'flex', gap: 6, marginTop: 10, justifyContent: 'flex-end' } },
-                  isDebt
-                    ? h('button', { className: 'btn bs', style: { fontSize: '.75rem', padding: '4px 12px' }, onClick: function () { go('debts'); } }, 'Kelola di Hutang →')
-                    : h(F, null,
-                      h('button', { className: 'btn bp', style: { fontSize: '.75rem', padding: '4px 12px' }, onClick: function () { openPaid(item); } }, '✓ Tandai Lunas'),
-                      h('button', { className: 'bi', onClick: function () { oE(item.raw); } }, h(Ic, { n: 'edit' })),
-                      h('button', { className: 'bi', style: { color: 'var(--red)' }, onClick: function () { del(item.raw); } }, h(Ic, { n: 'trash' })))));
-            }),
-          h(Mod, { open: !!mo, onClose: function () { sMo(null); }, title: mo && mo.m === 'add' ? 'Tambah Reminder' : 'Edit Reminder', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sMo(null); } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
+          h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap' } },
+            h('div', null, h('h2', null, 'Reminder')),
+            h('button', { className: 'bi', 'aria-label': 'Tambah reminder', title: 'Tambah reminder', onClick: oA, style: { width: 44, height: 44, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)', flexShrink: 0 } }, h(Ic, { n: 'plus' }))),
+          h('div', { className: 'wf-kartu', style: { cursor: 'default', marginBottom: 22, minHeight: 0, gap: 18 } },
+            h('div', { className: 'wf-kartu-atas', style: { alignItems: 'center' } },
+              h('span', null, h(Ic, { n: 'bell' }), 'Perlu dibayar minggu ini'),
+              overdue.length ? h('span', { className: 'wf-chip', style: { color: '#b91c1c' } }, overdue.length + ' terlambat') : h('span', { className: 'wf-chip gelap' }, 'Tidak ada yang telat')),
+            h('div', null,
+              h('div', { className: 'wf-angka' }, angkaRp(weekTotal + overdueTotal)),
+              h('div', { className: 'wf-label', style: { marginTop: 6, marginBottom: 0 } }, (week.length + overdue.length) + ' tagihan dari ' + all.length + ' yang aktif'))),
+          all.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('div', { className: 'ei' }, '🔔'), h('h3', null, 'Belum ada reminder'), h('p', null, 'Tambah tagihan atau cicilan yang harus dibayar'), h('button', { className: 'btn bp', style: { marginTop: 12 }, onClick: oA }, 'Tambah reminder'))) : null,
+          seksi('Terlambat', overdue, fmt(overdueTotal)),
+          seksi('7 hari ke depan', week, fmt(weekTotal)),
+          seksi('Berikutnya', nanti, nanti.length + ' tagihan'),
+          h(Mod, { open: !!mo, onClose: function () { sMo(null); }, title: mo && mo.m === 'add' ? 'Tambah reminder' : 'Ubah reminder', footer: h(F, null, mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var r = mo.d; sMo(null); del(r); } }, 'Hapus') : null, h('button', { className: 'btn bs', onClick: function () { sMo(null); } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Nama'), h('input', { className: 'fi', placeholder: 'cth: Netflix, Listrik, Internet, Arisan...', value: f.name, onChange: function (e) { ufx('name', e.target.value); } })),
             h('div', { className: 'fr' },
               h('div', { className: 'fg' }, h('label', null, 'Jumlah'), h(NumInput, { value: f.amount, onChange: function (v) { ufx('amount', v); } })),
@@ -8595,35 +8731,38 @@
         var parentsByType = parents.filter(function (c) { return c.type === f.type });
         function getSubs(pid) { return C.filter(function (c) { return c.parent_id === pid }) }
 
+        /* Tampilan baru: satu daftar, ikon berwarna, pemakaian bulan ini, dan
+           sub-kategori sebagai chip. Ketuk untuk mengubah; hapus ada di jendela ubah. */
+        var T = p.T || []; var skr = new Date(); var bln = skr.getMonth(), th = skr.getFullYear();
+        var pakai = {};
+        T.forEach(function (x) {
+          if (!x.date || !x.category_id) return;
+          var d = new Date(x.date); if (d.getMonth() !== bln || d.getFullYear() !== th) return;
+          var k = pakai[x.category_id] || (pakai[x.category_id] = { n: 0, total: 0 }); k.n++; k.total += Number(x.amount) || 0;
+        });
         return h(F, null,
-          h('div', { className: 'pg-hd' }, h('div', null, h('h2', null, 'Kategori')), h('button', { className: 'btn bp', onClick: oA }, h(Ic, { n: 'plus' }), ' Tambah')),
-          h('div', { className: 'tabs', style: { marginBottom: 16 } },
-            h('button', { className: 'tab' + (tab === 'expense' ? ' act' : ''), onClick: function () { sTb('expense') } }, 'Pengeluaran (', eP.length, ')'),
-            h('button', { className: 'tab' + (tab === 'income' ? ' act' : ''), onClick: function () { sTb('income') } }, 'Pemasukan (', iP.length, ')')),
-          shown.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('h3', null, 'Kosong'))) :
-            shown.map(function (cat) {
-              var subs = getSubs(cat.id);
-              return h('div', { key: cat.id, className: 'cd', style: { marginBottom: 10 } },
-                // Parent row
-                h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
-                  h('div', { style: { width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 } }, cat.icon || '📋'),
-                  h('div', { style: { flex: 1 } },
-                    h('div', { style: { fontWeight: 700, fontSize: '.95rem' } }, cat.name),
-                    h('div', { style: { fontSize: '.72rem', color: 'var(--t3)' } }, subs.length ? subs.length + ' sub-kategori' : 'Tidak ada sub-kategori')),
-                  h('button', { style: { width: 40, height: 40, borderRadius: 8, background: 'var(--bgc2)', border: '1px solid var(--brd)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--t2)', cursor: 'pointer', flexShrink: 0 }, onClick: function () { oE(cat) } }, h(Ic, { n: 'edit' })),
-                  h('button', { style: { width: 40, height: 40, borderRadius: 8, background: 'var(--redbg)', border: '1px solid var(--red)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--red)', cursor: 'pointer', flexShrink: 0 }, onClick: function () { del(cat) } }, h(Ic, { n: 'trash' }))),
-                // Sub-categories
-                subs.length > 0 ? h('div', { style: { marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--brd)', display: 'flex', flexDirection: 'column', gap: 6 } },
-                  subs.map(function (s) {
-                    return h('div', { key: s.id, style: { display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', background: 'var(--bgi)', borderRadius: 8 } },
-                      h('span', { style: { fontSize: 14 } }, s.icon || '📋'),
-                      h('span', { style: { flex: 1, fontSize: '.85rem', fontWeight: 500 } }, s.name),
-                      h('button', { style: { width: 34, height: 34, borderRadius: 7, background: 'var(--bgc)', border: '1px solid var(--brd)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--t2)', cursor: 'pointer', flexShrink: 0 }, onClick: function () { oE(s) } }, h(Ic, { n: 'edit' })),
-                      h('button', { style: { width: 34, height: 34, borderRadius: 7, background: 'var(--redbg)', border: '1px solid var(--red)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--red)', cursor: 'pointer', flexShrink: 0 }, onClick: function () { del(s) } }, h(Ic, { n: 'trash' })))
-                  })) : null)
-            }),
+          h('div', { className: 'pg-hd', style: { flexWrap: 'nowrap' } },
+            h('div', null, h('h2', null, 'Kategori')),
+            h('button', { className: 'bi', 'aria-label': 'Tambah kategori', title: 'Tambah kategori', onClick: oA, style: { width: 44, height: 44, background: 'var(--bgc)', color: 'var(--t1)', boxShadow: 'var(--csh)', flexShrink: 0 } }, h(Ic, { n: 'plus' }))),
+          h('div', { className: 'tabs', role: 'tablist', style: { marginBottom: 18 } },
+            h('button', { className: 'tab' + (tab === 'expense' ? ' act' : ''), role: 'tab', 'aria-selected': tab === 'expense', onClick: function () { sTb('expense') } }, 'Pengeluaran ', h('span', { style: { opacity: .65 } }, eP.length)),
+            h('button', { className: 'tab' + (tab === 'income' ? ' act' : ''), role: 'tab', 'aria-selected': tab === 'income', onClick: function () { sTb('income') } }, 'Pemasukan ', h('span', { style: { opacity: .65 } }, iP.length))),
+          shown.length === 0 ? h('div', { className: 'cd' }, h('div', { className: 'empty' }, h('h3', null, 'Belum ada kategori'), h('button', { className: 'btn bp', style: { marginTop: 12 }, onClick: oA }, 'Tambah kategori'))) :
+            h('div', { className: 'cd', style: { padding: '4px 10px 4px 16px' } },
+              shown.map(function (cat) {
+                var subs = getSubs(cat.id); var u = pakai[cat.id];
+                return h('div', { key: cat.id, className: 'wf-rbar', style: { alignItems: 'flex-start' } },
+                  h('span', { className: 'wf-ikon kecil', 'aria-hidden': 'true', style: { background: warnaRgba(cat.color, .14) } }, cat.icon || '📋'),
+                  h('div', { className: 'wf-rbar-isi' },
+                    h('button', { className: 'wf-kat-judul', onClick: function () { oE(cat) } },
+                      h('b', null, cat.name),
+                      h('small', null, u ? u.n + ' transaksi bulan ini, ' + fmtPendek(u.total) : 'Belum dipakai bulan ini')),
+                    subs.length ? h('div', { className: 'wf-kat-sub' },
+                      subs.map(function (sb2) { return h('button', { key: sb2.id, title: 'Ubah ' + sb2.name, onClick: function () { oE(sb2) } }, (sb2.icon && sb2.icon !== '📋') ? sb2.icon + ' ' : '', sb2.name) })) : null),
+                  h('button', { className: 'bi', 'aria-label': 'Ubah ' + cat.name, title: 'Ubah', onClick: function () { oE(cat) }, style: { color: 'var(--t3)', marginTop: 2 } }, h(Ic, { n: 'chevr' })));
+              })),
           // Form modal
-          h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Tambah Kategori' : 'Edit Kategori', footer: h(F, null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
+          h(Mod, { open: !!mo, onClose: function () { sM(null) }, title: mo && mo.m === 'add' ? 'Tambah kategori' : (mo && mo.d && mo.d.parent_id ? 'Ubah sub-kategori' : 'Ubah kategori'), footer: h(F, null, mo && mo.m === 'edit' ? h('button', { className: 'btn', style: { background: 'none', color: 'var(--red)' }, onClick: function () { var c = mo.d; sM(null); del(c) } }, 'Hapus') : null, h('button', { className: 'btn bs', onClick: function () { sM(null) } }, 'Batal'), h('button', { className: 'btn bp', onClick: save }, 'Simpan')) },
             h('div', { className: 'fg' }, h('label', null, 'Tipe'), h('div', { className: 'tabs' }, h('button', { className: 'tab' + (f.type === 'expense' ? ' act' : ''), onClick: function () { ufx('type', 'expense') } }, 'Pengeluaran'), h('button', { className: 'tab' + (f.type === 'income' ? ' act' : ''), onClick: function () { ufx('type', 'income') } }, 'Pemasukan'))),
             h('div', { className: 'fr' },
               h('div', { className: 'fg' }, h('label', null, 'Icon (emoji)'), h('input', { className: 'fi', value: f.icon, onChange: function (e) { ufx('icon', e.target.value) }, style: { fontSize: '1.2rem', textAlign: 'center' } })),
