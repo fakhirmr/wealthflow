@@ -38,8 +38,10 @@
       } catch (e) { }
     })();
   </script>
-  <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 50'><defs><linearGradient id='fg' x1='0' y1='0' x2='52' y2='0' gradientUnits='userSpaceOnUse'><stop offset='0%25' stop-color='%238b2cf5'/><stop offset='100%25' stop-color='%23b16cf8'/></linearGradient></defs><rect width='52' height='50' rx='11' fill='url(%23fg)'/><path d='M 4,7 C 6,20 12,35 13,40 C 15,33 19,24 22,17 C 25,24 29,33 31,40 L 31,7' stroke='white' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round' fill='none'/><line x1='31' y1='40' x2='31' y2='44' stroke='white' stroke-width='3.5' stroke-linecap='round'/><line x1='31' y1='7' x2='48' y2='7' stroke='white' stroke-width='3.5' stroke-linecap='round'/><line x1='31' y1='24' x2='44' y2='24' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232a2631'/><stop offset='1' stop-color='%2317151b'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><rect x='1.5' y='1.5' width='97' height='97' rx='20.5' fill='none' stroke='rgba(255,255,255,.13)' stroke-width='3'/><g transform='translate(17 17.8) scale(0.55)' fill='none'><path d='M22 34L36.5 84L54 48L71.5 84L86 34' stroke='%23ffffff' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/><path d='M86 34L96 34' stroke='%23a35bf7' stroke-width='15' stroke-linecap='round'/><circle cx='95' cy='81' r='11.5' fill='%23a35bf7'/></g></svg>">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *,
@@ -190,6 +192,34 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0
+    }
+
+    /* Logo "W.": kotak bulat arang + huruf W putih, garis & titik ungu.
+       Garis tepi tipis transparan supaya tetap terlihat di tema gelap. */
+    .wf-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 1.5em;
+      height: 1.5em;
+      border-radius: 24%;
+      background: linear-gradient(135deg, #2a2631, #17151b);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 3px 10px rgba(23, 21, 27, .18)
+    }
+
+    .wf-mark svg {
+      display: block;
+      width: 62%;
+      height: 62%;
+      margin-top: 1.5%
+    }
+
+    .wf-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: .42em;
+      line-height: 1
     }
 
     .sb-brand h1 {
@@ -5047,13 +5077,32 @@
       var h = React.createElement, F = React.Fragment, useState = React.useState, useEffect = React.useEffect, useCallback = React.useCallback, useMemo = React.useMemo, createContext = React.createContext, useContext = React.useContext, useRef = React.useRef;
       var UID = null; // Dynamic - set from auth session
 
-      /* Penanda merek berbasis tulisan. Wordmark-nya sendiri sudah cukup kuat,
-         jadi lambang terpisah dilepas agar tampilannya tidak berlebihan. */
+      /* Logo "W." (bentuk dari desain merek Juice, Des 2026): kotak arang, W putih,
+         garis & titik ungu WealthFlow (pilihan user, bukan limau seperti aslinya).
+         Latar gradien lewat CSS, bukan <linearGradient>: id gradien yang berulang
+         atau berada di elemen tersembunyi bisa gagal tergambar.
+         kecil = untuk ukuran di bawah ~30px: goresan lebih tebal; garis ungu tetap ada
+         (permintaan user). size = px; tanpa size ukurannya 1.5em. */
+      function WFMark(p) {
+        var sw = p.kecil ? 15 : 11;
+        return h('span', { className: 'wf-mark', 'aria-hidden': 'true', style: p.size ? { width: p.size, height: p.size } : null },
+          h('svg', { viewBox: '0 0 120 120', fill: 'none' },
+            h('path', { d: 'M22 34L36.5 84L54 48L71.5 84L86 34', stroke: '#fff', strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+            h('path', { d: 'M86 34L96 34', stroke: '#a35bf7', strokeWidth: sw, strokeLinecap: 'round' }),
+            h('circle', { cx: 95, cy: 81, r: p.kecil ? 11.5 : 8.5, fill: '#a35bf7' })));
+      }
+
+      /* Penanda merek berbasis tulisan. Kepala halaman (depan, sidebar, HP) cukup
+         tulisan ini; logo "W." (mark: true) hanya di layar masuk/memuat/kunci, karena
+         logonya dipakai untuk ikon aplikasi & media sosial (keputusan user, Des 2026). */
       function WFText(p) {
         var putih = !!p.white;
-        return h('span', {
+        var teks = h('span', {
           style: { fontWeight: 800, fontSize: p.size || '1.5rem', letterSpacing: '-.025em', lineHeight: 1.1, color: putih ? '#fff' : 'var(--t1)', whiteSpace: 'nowrap' }
         }, 'Wealth', h('span', { style: { color: putih ? 'rgba(255,255,255,.82)' : 'var(--acc)' } }, 'Flow'));
+        if (!p.mark) return teks;
+        return h('span', { className: 'wf-lockup', style: { fontSize: p.size || '1.5rem' } },
+          h(WFMark, { kecil: parseFloat(p.size || '1.5') < 1.4 }), teks);
       }
 
       var ALL_PAGES = [
@@ -5284,7 +5333,7 @@
             onClick: p.onBack,
             style: { position: 'absolute', top: 20, left: 20, background: 'none', border: 'none', color: 'var(--t3)', cursor: 'pointer', fontSize: '.85rem', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 4px' }
           }, '←', ' Kembali') : null,
-          h('div', { style: { marginBottom: 6 } }, h(WFText, { size: '1.7rem' })),
+          h('div', { style: { marginBottom: 6 } }, h(WFText, { size: '1.7rem', mark: true })),
           h('p', { style: { color: 'var(--t3)', fontSize: '.84rem', marginTop: 5 } }, 'Catat keuangan tanpa repot'));
 
         var AlertBox = function (msg, type) { return h('div', { style: { background: type === 'ok' ? 'var(--posbg)' : 'var(--redbg)', border: '1px solid ' + (type === 'ok' ? 'var(--pos)' : 'var(--red)'), borderRadius: 8, padding: '10px 14px', marginBottom: 14, fontSize: '.82rem', color: type === 'ok' ? 'var(--pos)' : 'var(--red)' } }, msg) };
@@ -6895,7 +6944,7 @@
         return h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', width: '100%', padding: 20 } },
           h('div', { style: { maxWidth: 400, width: '100%' } },
             h('div', { style: { textAlign: 'center', marginBottom: 32 } },
-              h(WFText, { size: '1.6rem' })),
+              h(WFText, { size: '1.6rem', mark: true })),
             h('div', { className: 'cd', style: { padding: 28 } },
               h('div', { style: { textAlign: 'center', marginBottom: 20 } },
                 h('h2', { style: { fontSize: '1.15rem', fontWeight: 700 } }, 'Buat Password Baru'),
@@ -7157,7 +7206,7 @@
         },
           h('div', { style: { textAlign: 'center', maxWidth: 320, width: '100%' } },
             // Logo
-            h('div', { style: { marginBottom: 10 } }, h(WFText, { size: '1.8rem', white: true })),
+            h('div', { style: { marginBottom: 10 } }, h(WFText, { size: '1.8rem', white: true, mark: true })),
             h('p', { style: { color: '#6b7280', fontSize: '.82rem', marginBottom: 48 } }, email ? 'Halo, ' + email.split('@')[0] + '!' : 'Verifikasi identitas'),
 
             // Main biometric button
@@ -7426,7 +7475,7 @@
         function go(p) { sPg(p); sMb(false) }
         function openWalletTxns(wid) { txnWalletRef.current = wid; go('transactions') }
         // Auth checking
-        if (authChecking) return h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', width: '100%' } }, h('div', { style: { textAlign: 'center' } }, h('div', { style: { marginBottom: 8 } }, h(WFText, { size: '1.75rem' })), h('p', { style: { color: 'var(--t3)', fontSize: '.82rem' } }, 'Memuat...')));
+        if (authChecking) return h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', width: '100%' } }, h('div', { style: { textAlign: 'center' } }, h('div', { style: { marginBottom: 8 } }, h(WFText, { size: '1.75rem', mark: true })), h('p', { style: { color: 'var(--t3)', fontSize: '.82rem' } }, 'Memuat...')));
         // Not logged in
         if (!user) {
           if (!authOpen) return h(Landing, { onStart: function (mode) { sAuthTab(mode === 'register' ? 'register' : 'login'); sAuthOpen(true) } });
