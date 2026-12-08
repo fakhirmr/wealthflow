@@ -1795,6 +1795,101 @@
       stroke-width: 1.8
     }
 
+    /* Kartu ajakan ganti ikon: ilustrasinya ikon aplikasi itu sendiri */
+    .wf-promo .ilus.logo {
+      background: none;
+      border-radius: 22.5%;
+      box-shadow: 0 8px 18px rgba(23, 21, 27, .22)
+    }
+
+    .wf-promo .ilus.logo img {
+      display: block;
+      width: 100%;
+      height: 100%
+    }
+
+    /* Lembar "Ikon di layar utama" */
+    .wf-ikon-kepala {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px
+    }
+
+    .wf-ikon-kepala img {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(23, 21, 27, .2))
+    }
+
+    .wf-ikon-kepala b {
+      display: block;
+      font-size: .95rem
+    }
+
+    .wf-ikon-kepala small {
+      display: block;
+      margin-top: 3px;
+      font-size: .8rem;
+      line-height: 1.45;
+      color: var(--t3)
+    }
+
+    .wf-langkah {
+      list-style: none;
+      counter-reset: langkah;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0 0 14px;
+      padding: 0
+    }
+
+    .wf-langkah li {
+      counter-increment: langkah;
+      display: flex;
+      gap: 10px;
+      font-size: .86rem;
+      line-height: 1.45;
+      color: var(--t2)
+    }
+
+    .wf-langkah li::before {
+      content: counter(langkah);
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--accbg);
+      color: var(--acc);
+      font-size: .72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .wf-langkah svg {
+      width: 16px;
+      height: 16px;
+      vertical-align: -3px;
+      color: var(--blu)
+    }
+
+    .wf-ikon-cat {
+      font-size: .78rem;
+      line-height: 1.5;
+      color: var(--t3)
+    }
+
+    .wf-ikon-cat.awas {
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--org)
+    }
+
     .wf-bar {
       height: 8px;
       border-radius: 999px;
@@ -3098,6 +3193,12 @@
         bottom: calc(94px + env(safe-area-inset-bottom, 0px));
         z-index: 101;
         margin: 0
+      }
+
+      /* Kotak tulis Asisten harus di atas gradasi menu bawah (.mn-latar 99), tapi
+         saat menu samping terbuka ia ikut tertutup latar gelap (98) dan menu (100). */
+      .sb-buka .wf-ai-dok {
+        z-index: 97
       }
 
       .wf-ai-saran {
@@ -5405,6 +5506,109 @@
                 isLogin ? 'Belum punya akun? ' : 'Sudah punya akun? ',
                 h('button', { style: { color: 'var(--acc)', background: 'none', border: 'none', fontWeight: 700, cursor: 'pointer', fontSize: '.8rem' }, onClick: function () { sTab(isLogin ? 'register' : 'login'); sErr('') } }, isLogin ? 'Daftar gratis' : 'Masuk')))))
       }
+      /* === IKON DI LAYAR UTAMA (logo baru, 8 Des 2026) ===
+         Situs tidak bisa mengganti ikon yang sudah ada di layar utama:
+         - iPhone/iPad memotret ikon saat "Tambahkan ke Layar Utama" dan tidak
+           pernah memperbaruinya.
+         - Android/PC: sampai 8 Des berkas ikon di manifest rusak, jadi Chrome tak
+           menganggap WealthFlow bisa dipasang dan hanya membuat pintasan biasa.
+           Pintasan seperti itu juga tidak pernah diperbarui.
+         Yang bisa dilakukan: selama WealthFlow belum terpasang sebagai aplikasi,
+         Chrome/Edge/Samsung Internet memberi beforeinstallprompt, jadi pengguna
+         cukup mengetuk sekali untuk memasang versi berlogo baru. Di iPhone hanya
+         bisa diberi langkahnya. Sesudah terpasang sebagai aplikasi sungguhan,
+         Chrome mengambil sendiri perubahan logo berikutnya dari manifest. */
+      var PASANG = { ev: null, dengar: [] };
+      function pasangKabari() { PASANG.dengar.slice().forEach(function (f) { try { f() } catch (e) { } }) }
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); PASANG.ev = e; pasangKabari() });
+      window.addEventListener('appinstalled', function () { PASANG.ev = null; tandaiIkon('sudah'); pasangKabari() });
+      var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var DI_LAYAR_UTAMA = navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      var SENTUH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      /* Penyimpanan aplikasi layar utama di iPhone terpisah dari Safari dan masih
+         kosong saat ikonnya baru ditambahkan. Jadi kalau pada pembacaan pertama
+         sudah ada data WealthFlow di dalamnya, ikon itu ditambahkan sebelum logo
+         baru. Dibaca sekali, sebelum aplikasi sempat menulis apa pun. */
+      var IKON_STATUS = (function () {
+        try {
+          var st = localStorage.getItem('wf_ikon');
+          if (!st) {
+            var ada = false;
+            for (var i = 0; i < localStorage.length; i++) { if (/^(wf_|sb-)/.test(localStorage.key(i) || '')) { ada = true; break } }
+            st = (IOS && DI_LAYAR_UTAMA && ada) ? 'lama' : 'baru';
+            localStorage.setItem('wf_ikon', st);
+          }
+          return st;
+        } catch (e) { return 'baru' }
+      })();
+      function tandaiIkon(st) { IKON_STATUS = st; try { localStorage.setItem('wf_ikon', st) } catch (e) { } }
+      // Komponen yang memakai ini ikut digambar ulang saat peramban mengizinkan/selesai memasang
+      function usePasang() {
+        var _n = useState(0), sN = _n[1];
+        useEffect(function () {
+          var f = function () { sN(function (n) { return n + 1 }) };
+          PASANG.dengar.push(f);
+          return function () { PASANG.dengar = PASANG.dengar.filter(function (g) { return g !== f }) };
+        }, []);
+        return PASANG.ev;
+      }
+      // Membuka dialog pasang milik peramban. Hasil: true bila pengguna memasang.
+      function pasangSekarang() {
+        var ev = PASANG.ev;
+        if (!ev) return Promise.resolve(false);
+        PASANG.ev = null; pasangKabari(); // satu event hanya bisa dipakai sekali
+        return Promise.resolve(ev.prompt()).then(function () { return ev.userChoice }).then(function (r) { return !!(r && r.outcome === 'accepted') }, function () { return false });
+      }
+      function LembarIkon(p) {
+        var t = useContext(TCtx);
+        var ev = usePasang();
+        var tunda = 0; try { tunda = obCount() } catch (e) { }
+        var bio = false; try { bio = bioAvailable() } catch (e) { }
+        function pasang() {
+          pasangSekarang().then(function (ok) {
+            if (!ok) return;
+            tandaiIkon('sudah'); if (p.onSudah) p.onSudah(); p.onClose();
+            t('WealthFlow terpasang. Hapus ikon lama di layar utama kalau masih ada.');
+          });
+        }
+        var isi, footer;
+        if (ev) {
+          isi = [
+            h('p', { key: 'a', className: 'wf-ikon-cat' }, 'Kalau di layar utama masih ada ikon WealthFlow yang lama, hapus setelah yang baru terpasang. Datamu tidak ikut terhapus.')
+          ];
+          footer = [h('button', { key: 'n', className: 'btn bs', onClick: p.onClose }, 'Nanti'), h('button', { key: 'p', className: 'btn bp', onClick: pasang }, 'Pasang sekarang')];
+        } else if (IOS) {
+          isi = [
+            h('ol', { key: 'l', className: 'wf-langkah' },
+              DI_LAYAR_UTAMA ? h('li', null, h('span', null, 'Buka ', h('b', null, 'wealthflow.me'), ' di Safari.')) : null,
+              h('li', null, h('span', null, 'Ketuk ', h(Ic, { n: 'bagikan' }), ' ', h('b', null, 'Bagikan'), ', lalu pilih ', h('b', null, 'Tambahkan ke Layar Utama'), '.')),
+              h('li', null, h('span', null, 'Buka WealthFlow dari ikon yang baru, lalu masuk dengan akunmu.')),
+              h('li', null, h('span', null, 'Tekan lama ikon yang lama, lalu hapus.'))),
+            tunda > 0 ? h('p', { key: 'w', className: 'wf-ikon-cat awas' }, 'Masih ada ' + tunda + ' catatan yang belum terkirim. Tunggu sampai terkirim sebelum menghapus ikon lama.') : null,
+            h('p', { key: 'c', className: 'wf-ikon-cat' }, 'Data keuanganmu tersimpan di akun, jadi tetap aman.' + (bio ? ' Biometrik perlu diaktifkan lagi di ikon yang baru.' : ''))
+          ];
+          footer = (DI_LAYAR_UTAMA && IKON_STATUS === 'lama')
+            ? [h('button', { key: 's', className: 'btn bs', onClick: function () { tandaiIkon('sudah'); if (p.onSudah) p.onSudah(); p.onClose() } }, 'Ikonku sudah baru'), h('button', { key: 'o', className: 'btn bp', onClick: p.onClose }, 'Mengerti')]
+            : [h('button', { key: 'o', className: 'btn bp', onClick: p.onClose }, 'Mengerti')];
+        } else {
+          isi = [
+            h('p', { key: 'a', className: 'wf-ikon-cat' }, DI_LAYAR_UTAMA
+              ? 'Kalau ikon WealthFlow di layar utama atau menu aplikasi masih yang lama, hapus ikon itu, lalu pasang lagi dari menu peramban (Instal aplikasi atau Tambahkan ke layar utama).'
+              : 'Buka menu peramban, lalu pilih Instal aplikasi atau Tambahkan ke layar utama. Kalau sudah ada ikon WealthFlow yang lama, hapus yang lama.')
+          ];
+          footer = [h('button', { key: 'o', className: 'btn bp', onClick: p.onClose }, 'Mengerti')];
+        }
+        return h(Mod, { open: p.open, onClose: p.onClose, title: 'Ikon di layar utama', footer: footer },
+          h('div', { className: 'wf-ikon-kepala' },
+            h('img', { src: '/icons/icon-192x192.png', alt: '' }),
+            h('div', null,
+              h('b', null, 'Logo WealthFlow yang baru'),
+              h('small', null, ev ? 'Pasang sebagai aplikasi supaya ikon di layar utama memakai logo ini.'
+                : IOS ? 'iPhone tidak mengganti ikon yang sudah ada di layar utama, jadi perlu ditambahkan ulang sekali.'
+                  : 'Ikon yang sudah ada tidak berganti sendiri, perlu dipasang ulang sekali.'))),
+          isi);
+      }
+
       var sb = window.supabase.createClient('https://wkhjxgrjkrakfhwckriu.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndraGp4Z3Jqa3Jha2Zod2Nrcml1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3MjQyOTUsImV4cCI6MjA5NDMwMDI5NX0.Prtzf84zL-MvJuWF6Qk9HrJLzb2wmxxRD_OA094ulck');
       /* === PENANDA PROSES BERJALAN ===
          Dipasang di fetch, bukan di tiap tombol. Setiap permintaan ke Supabase
@@ -6412,7 +6616,7 @@
               }, t[1] || t[0]);
             }))), document.body) : null);
       }
-      function Ic(p) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', dangerouslySetInnerHTML: { __html: ({ dashboard: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>', wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>', txn: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>', cat: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>', budget: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', invest: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', edit: '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/>', trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>', x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', menu: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>', transfer: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>', sun: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>', moon: '<path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>', ai: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4"/>', target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>', camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>', doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>', mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>', pie: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>' , scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>', card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>', eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/>', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>', send: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>', plane: '<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>', chevl: '<path d="m15 18-6-6 6-6"/>', chevr: '<path d="m9 18 6-6-6-6"/>', chevd: '<path d="m6 9 6 6 6-6"/>', trend: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>', kunci: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>', unduh: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', unggah: '<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', kal: '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>', kisi: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', stat: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-4"/><path d="M13 17V9"/><path d="M18 17V5"/>', bksp: '<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m17 9-5 6M12 9l5 6"/>', saring: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>'})[p.n] || '' } }) }
+      function Ic(p) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', dangerouslySetInnerHTML: { __html: ({ dashboard: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>', wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>', txn: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>', cat: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>', budget: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', invest: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', edit: '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/>', trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>', x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', menu: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>', transfer: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>', sun: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>', moon: '<path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>', ai: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4"/>', target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>', camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>', doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>', mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>', pie: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>', list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>' , scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>', card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>', eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/>', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>', send: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>', plane: '<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>', chevl: '<path d="m15 18-6-6 6-6"/>', chevr: '<path d="m9 18 6-6-6-6"/>', chevd: '<path d="m6 9 6 6 6-6"/>', trend: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>', kunci: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>', unduh: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', unggah: '<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', kal: '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>', kisi: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', stat: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-4"/><path d="M13 17V9"/><path d="M18 17V5"/>', bksp: '<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m17 9-5 6M12 9l5 6"/>', saring: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>', hp: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>', bagikan: '<path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/><path d="M12 15V3M8.5 6.5 12 3l3.5 3.5"/>'})[p.n] || '' } }) }
 
       /* PEMILIH KATEGORI — grid kotak berikon, bukan daftar baris.
          Ikon jadi penanda utama sehingga kategori lebih cepat dikenali daripada teks sebaris. */
@@ -7294,6 +7498,8 @@
         if (_prevPg.current !== null && _prevPg.current !== pg) { _navKey.current++; }
         _prevPg.current = pg;
         var _mb = useState(false), mob = _mb[0], sMb = _mb[1];
+        // Penanda di body supaya elemen tetap (fixed) milik halaman bisa turun ke bawah menu samping saat menu terbuka
+        useEffect(function () { document.body.classList.toggle('sb-buka', mob); return function () { document.body.classList.remove('sb-buka') } }, [mob]);
         var _W = useState([]), W = _W[0], sW = _W[1]; var _T = useState([]), T = _T[0], sT = _T[1]; var _C = useState([]), C = _C[0], sC = _C[1]; var _B = useState([]), B = _B[0], sB = _B[1]; var _I = useState([]), I = _I[0], sI = _I[1]; var _D = useState([]), D = _D[0], sD = _D[1]; var _DP = useState([]), DP = _DP[0], sDP = _DP[1]; var _G = useState([]), G = _G[0], sG = _G[1]; var _R = useState([]), R = _R[0], sR = _R[1];
         var _notifOpen = useState(false), notifOpen = _notifOpen[0], sNotifOpen = _notifOpen[1];
         // Status jaringan + antrean offline
@@ -7914,6 +8120,29 @@
         var _pt = useState(function () { try { return localStorage.getItem('wf_promo_tutup') === '1' } catch (e) { return false } });
         var promoTutup = _pt[0], sPromoTutup = _pt[1];
         function tutupPromo() { sPromoTutup(true); try { localStorage.setItem('wf_promo_tutup', '1') } catch (e) { } }
+        /* Ajakan ganti ikon punya tombol tutup sendiri: menutup ajakan fitur
+           (Telegram, struk) tidak boleh ikut menyembunyikannya, dan sebaliknya.
+           Muncul di HP saat peramban bisa memasang (Android: sekali ketuk), atau
+           di ikon layar utama iPhone yang dipasang sebelum logo baru. */
+        var ikonEv = usePasang();
+        var _itp = useState(function () { try { return localStorage.getItem('wf_ikon_tutup') === '1' || IKON_STATUS === 'sudah' } catch (e) { return false } });
+        var ikonTutup = _itp[0], sIkonTutup = _itp[1];
+        var _ilb = useState(false), ikonLembar = _ilb[0], sIkonLembar = _ilb[1];
+        function tutupIkon() { sIkonTutup(true); try { localStorage.setItem('wf_ikon_tutup', '1') } catch (e) { } }
+        var tIkon = useContext(TCtx);
+        function pasangDariKartu() {
+          pasangSekarang().then(function (ok) {
+            if (!ok) return;
+            tandaiIkon('sudah'); sIkonTutup(true);
+            tIkon('WealthFlow terpasang. Hapus ikon lama di layar utama kalau masih ada.');
+          });
+        }
+        var ikonPerlu = !ikonTutup && ((ikonEv && SENTUH) || (IOS && DI_LAYAR_UTAMA && IKON_STATUS === 'lama'));
+        /* Di Android kartu ikon muncul belakangan (menunggu beforeinstallprompt), di depan
+           kartu yang sudah tergambar. Scroll-snap tetap menempel ke kartu yang tadinya
+           terpilih, jadi kartu ikon terdorong ke luar layar. Deretan dikembalikan ke awal. */
+        var promoRef = useRef(null);
+        useEffect(function () { if (ikonPerlu && promoRef.current) promoRef.current.scrollLeft = 0 }, [ikonPerlu]);
         /* Ajakan Telegram tak perlu tampil kalau akunnya sudah terhubung.
            Deretan kartu ajakan baru digambar setelah statusnya diketahui: kalau
            kartu Telegram disisipkan belakangan, peramban menggeser deretan agar
@@ -8359,15 +8588,23 @@
         }
 
         function promo() {
-          if (promoTutup || tgTerhubung === null) return null;
+          // Kartu ikon selalu paling depan: kartu ajakan fitur yang menyusul belakangan disisipkan di belakangnya, jadi deretan tidak bergeser
+          var kartuIkon = ikonPerlu ? h('div', { key: 'ikon', className: 'wf-promo' },
+            h('p', null, ikonEv ? 'Pasang WealthFlow di layar utama dengan logo baru' : 'Logo WealthFlow sudah baru, ganti ikon di layar utamamu'),
+            h('button', { className: 'btn bp', onClick: ikonEv ? pasangDariKartu : function () { sIkonLembar(true) } }, ikonEv ? 'Pasang' : 'Caranya'),
+            h('button', { className: 'bi tutup', 'aria-label': 'Tutup info', onClick: tutupIkon }, h(Ic, { n: 'x' })),
+            h('span', { className: 'ilus logo', 'aria-hidden': 'true' }, h('img', { src: '/icons/icon-192x192.png', alt: '' }))) : null;
+          var fitur = !(promoTutup || tgTerhubung === null);
+          if (!kartuIkon && !fitur) return null;
           var tutup = h('button', { className: 'bi tutup', 'aria-label': 'Tutup info', onClick: tutupPromo }, h(Ic, { n: 'x' }));
-          return h('div', { className: 'wf-geser', role: 'region', 'aria-label': 'Fitur WealthFlow' },
-            tgTerhubung ? null : h('div', { className: 'wf-promo' },
+          return h('div', { className: 'wf-geser', ref: promoRef, role: 'region', 'aria-label': 'Fitur WealthFlow' },
+            kartuIkon,
+            (!fitur || tgTerhubung) ? null : h('div', { key: 'tg', className: 'wf-promo' },
               h('p', null, 'Catat pengeluaran cukup lewat chat Telegram'),
               h('button', { className: 'btn bp', onClick: function () { if (p.go) p.go('settings') } }, 'Hubungkan'),
               tutup,
               h('span', { className: 'ilus', 'aria-hidden': 'true' }, h(Ic, { n: 'plane' }))),
-            h('div', { className: 'wf-promo' },
+            !fitur ? null : h('div', { key: 'struk', className: 'wf-promo' },
               h('p', null, 'Foto struk belanja, langsung tercatat rapi'),
               h('button', { className: 'btn bp', onClick: function () { pilihBerkas('receipt') } }, 'Coba sekarang'),
               tutup,
@@ -8383,6 +8620,7 @@
               h('h2',null,nama?('Hai, '+nama):'Hai!'),
               h('p',null,now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})))),
           promo(),
+          h(LembarIkon, { open: ikonLembar, onClose: function () { sIkonLembar(false) }, onSudah: function () { sIkonTutup(true) } }),
           heroDulu?cardMap.networth():null,
           aksiCepat(),
           urutan.slice(heroDulu?1:0).map(function(id){
@@ -8400,7 +8638,8 @@
         var W = p.W, T = p.T, C = p.C, B = p.B, I = p.I, D = p.D || [], DP = p.DP || [], rW = p.rW, rT = p.rT, rC = p.rC, rB = p.rB, rI = p.rI;
         var t = useContext(TCtx);
         var _tab = useState('data'), tab = _tab[0], sTab = _tab[1];
-        var _lbr = useState(null), lembar = _lbr[0], sLembar = _lbr[1]; // 'tampilan' | 'akun' | 'tg'
+        var _lbr = useState(null), lembar = _lbr[0], sLembar = _lbr[1]; // 'tampilan' | 'akun' | 'tg' | 'ikon'
+        var ikonEv = usePasang();
         var _imp = useState(false), impBusy = _imp[0], sImp = _imp[1];
         // Password change state
         var _curPw = useState(''), curPw = _curPw[0], sCurPw = _curPw[1];
@@ -8663,6 +8902,7 @@
             baris({ ikon: 'unggah', lb: 'Impor JSON', sub: impBusy ? 'Mengimpor data...' : 'Cadangan lengkap', berkas: '.json', onBerkas: importJSON, mati: impBusy })
           ], 'Impor JSON menambah data baru, tidak menimpa. Ekspor dulu sebagai cadangan sebelum mengimpor.'),
           grup('Tentang', [
+            baris({ ikon: 'hp', lb: 'Ikon di layar utama', sub: ikonEv ? 'Pasang aplikasi dengan logo baru' : 'Cara memakai logo baru', onClick: function () { sLembar('ikon') } }),
             baris({ ikon: 'history', lb: 'Riwayat pembaruan', sub: 'Versi ' + WF_VERSION + ', ' + WF_CHANGELOG[0].date, onClick: function () { sShowAllCl(true) } })
           ]),
           h('button', { type: 'button', className: 'wf-keluar', onClick: function () { if (window.confirm('Yakin ingin keluar?')) sb.auth.signOut() } }, 'Keluar'),
@@ -8824,6 +9064,7 @@
                   h('div', { style: { fontSize: '.72rem', color: 'var(--t3)', marginBottom: 10 } }, 'Kalau tombol tak jalan, kirim ini ke bot: ', h('code', { style: { background: 'var(--bgi)', padding: '1px 6px', borderRadius: 4 } }, '/start ' + tgLink.link_code)),
                   h('button', { className: 'btn bs', style: { fontSize: '.78rem' }, onClick: tgRefresh }, '↻ Cek status'))
                 : h('button', { className: 'btn bp', onClick: tgGenerate, disabled: tgBusy }, tgBusy ? 'Membuat...' : 'Hubungkan Telegram')),
+          h(LembarIkon, { open: lembar === 'ikon', onClose: function () { sLembar(null) } }),
           showAllCl ? h(AllChangelogModal, { onClose: function () { sShowAllCl(false) } }) : null)
       }
 

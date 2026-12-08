@@ -1,6 +1,7 @@
 {
   "name": "WealthFlow - Personal Finance",
   "short_name": "WealthFlow",
+  "id": "/",
   "description": "Pencatatan keuangan pribadi yang simple dan powerful",
   "start_url": "/",
   "display": "standalone",
